@@ -21,12 +21,21 @@ export type Asset = Source & {
   uses: string[];
   usedBy: string[];
   unknown: string[];
+  requires?: string[];
 };
 export type Index = {
   assets: Map<string, Asset>;
   warnings: string[];
   version?: string;
-  cache: Map<string, { stamp: string; refs: string[] }>;
+  cache: Map<
+    string,
+    {
+      stamp: string;
+      refs: string[];
+      prerequisites?: string[];
+      folder?: boolean;
+    }
+  >;
 };
 
 export function classify(path: string): Kind {
@@ -50,6 +59,27 @@ export function relevant(path: string) {
 
 const serialized =
   /\.(unity|prefab|mat|asset|controller|anim|overridecontroller|spriteatlas|playable|mask|guiskin|meta)$/i;
+// Only explicit serialized prerequisite fields carry progression semantics.
+function prerequisites(text: string) {
+  const ids = new Set<string>();
+  let list = -1;
+  for (const line of text.split(/\r?\n/)) {
+    const field =
+      /^(\s*)(?:m_|_)?(?:prerequisites?|requiredUpgrades?|requiredAbilities|requiredAbility|requires|unlockedBy):\s*(.*)$/i.exec(
+        line,
+      );
+    const item = /^(\s*)-\s+(.*)/.exec(line);
+    let value = "";
+    if (field) {
+      value = field[2];
+      list = value ? -1 : field[1].length;
+    } else if (item && list >= 0 && item[1].length >= list) value = item[2];
+    else if (line.trim()) list = -1;
+    const id = /^\{[^}]*\bguid:\s*([a-f0-9]{32})\b/i.exec(value)?.[1];
+    if (id) ids.add(id.toLowerCase());
+  }
+  return [...ids];
+}
 export async function scan(
   sources: Source[],
   previous?: Index,
@@ -113,7 +143,15 @@ export async function scan(
             Array.from(text.matchAll(pattern), (m) => m[1].toLowerCase()),
           ),
         ];
-        cache.set(f.path, { stamp, refs });
+        cache.set(f.path, {
+          stamp,
+          refs,
+          folder: meta && /^folderAsset:\s*yes/im.test(text),
+          prerequisites:
+            !meta && /\.(asset|prefab)$/i.test(f.path)
+              ? prerequisites(text)
+              : undefined,
+        });
       } catch {
         warnings.push("Could not read " + f.path);
       }
@@ -143,6 +181,8 @@ export async function scan(
         continue;
       }
       const target = paths[0];
+      if (cache.get(a.path)?.prerequisites?.includes(id))
+        (a.requires ??= []).push(target);
       if (target === a.path) continue;
       a.uses.push(target);
       assets.get(target)!.usedBy.push(a.path);
