@@ -62,7 +62,7 @@ test("browse gameplay categories, check evidence and follow the selected prefab"
   await page.goto("/");
   await page.getByRole("button", { name: "Game content" }).click();
   const categories = page.locator(".categories");
-  await expect(page.locator(".card")).toHaveCount(20);
+  await expect(page.locator(".card")).toHaveCount(22);
   await categories.getByText("Upgrades").click();
   await expect(page.locator(".evidence")).toContainText(
     "Folder match in Upgrades",

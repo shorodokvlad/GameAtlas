@@ -2,12 +2,15 @@ import { catalog } from "./content.ts";
 import type { Asset } from "./indexer.ts";
 type Script = { declared: Set<string>; words: Set<string> };
 export type Scripts = { files: Map<string, Script>; skipped: string[] };
-function symbols(text: string): Script {
+export function maskLiterals(text: string) {
   // Mask comments and literals before looking for identifiers. Never execute project code.
-  const code = text.replace(
+  return text.replace(
     /\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)|"{3,}[\s\S]*?"{3,}|@"(?:""|[^"])*"|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g,
-    " ",
+    (value) => value.replace(/[^\n]/g, " "),
   );
+}
+function symbols(text: string): Script {
+  const code = maskLiterals(text);
   const declared = new Set(
     Array.from(
       code.matchAll(

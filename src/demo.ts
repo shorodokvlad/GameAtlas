@@ -270,10 +270,36 @@ export const demo: Folder = {
     );
     const manager = asset(
       "Scripts/InventoryManager.cs",
-      "public class InventoryManager {}",
+      `public class InventoryManager {
+ public int coins = 40;
+ public int crystals = 5;
+ public void CollectBounty() { coins += 25; }
+ public void BuyPotion() { coins -= 15; }
+ public void SellLoot() { coins += 10; }
+ public void CraftSword() { crystals -= 4; }
+ public void ClaimReward() { crystals += 2; }
+}`,
+    );
+    const quest = asset(
+      "Quests/EnterTheKeep.asset",
+      "m_Name: Enter the Keep\ncoinReward: 50",
+    );
+    asset(
+      "Quests/FindTheKey.asset",
+      "m_Name: Find the Key\ncoinReward: 15\nnextQuest: " + quest,
     );
     const refs: string[] = [];
-    const script = asset("Scripts/Actor.cs", "public class Actor {}");
+    const script = asset(
+      "Scripts/Actor.cs",
+      `public class Actor {
+ public int health = 100;
+ public float moveSpeed = 5.5f;
+ public float jumpForce = 8f;
+ public void TakeDamage(int damage) { health -= damage; }
+ public void Heal() { health += 20; }
+ public void Jump() {}
+}`,
+    );
     const loot = asset(
       "Scripts/Pickup.cs",
       "public class Pickup { public InventoryManager inventory; }",
@@ -291,6 +317,13 @@ export const demo: Folder = {
           "Prefabs/" + name + ".prefab",
           "%YAML 1.1\nm_Sprite: " +
             texture +
+            (name === "Moss Slime"
+              ? "\nmaxHealth: 30\ndamage: 6"
+              : name === "Frost Ghost"
+                ? "\nmaxHealth: 65\ndamage: 14"
+                : name === "Ash Knight"
+                  ? "\nmaxHealth: 100\ndamage: 22"
+                  : "") +
             (name === "Ember Chest" ? "\nmanager: " + manager : "") +
             (/Campfire|Pine Tree/.test(name) ? "" : "\nm_Script: " + code),
         ),

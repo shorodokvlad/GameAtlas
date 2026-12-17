@@ -64,7 +64,7 @@ export function facts(e: Entry): [string, string[]][] {
     ["Used by", e.asset.usedBy],
   ];
 }
-function escapeText(s: string) {
+export function escapeText(s: string) {
   return s
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
