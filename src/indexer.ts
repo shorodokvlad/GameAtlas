@@ -1,3 +1,4 @@
+import { slices, type Rect } from "./media.ts";
 export type Source = {
   path: string;
   size: number;
@@ -18,6 +19,7 @@ export type Kind = (typeof kinds)[number];
 export type Asset = Source & {
   kind: Kind;
   guid?: string;
+  slices?: Rect[];
   uses: string[];
   usedBy: string[];
   unknown: string[];
@@ -34,6 +36,7 @@ export type Index = {
       refs: string[];
       prerequisites?: string[];
       folder?: boolean;
+      slices?: Rect[];
     }
   >;
 };
@@ -146,6 +149,8 @@ export async function scan(
         cache.set(f.path, {
           stamp,
           refs,
+          slices:
+            meta && text.includes("spriteMode:") ? slices(text) : undefined,
           folder: meta && /^folderAsset:\s*yes/im.test(text),
           prerequisites:
             !meta && /\.(asset|prefab)$/i.test(f.path)
@@ -159,7 +164,9 @@ export async function scan(
   }
   await Promise.all(Array.from({ length: 6 }, worker));
   for (const a of assets.values()) {
-    const id = cache.get(a.path + ".meta")?.refs[0];
+    const meta = cache.get(a.path + ".meta");
+    if (meta?.slices?.length) a.slices = meta.slices;
+    const id = meta?.refs[0];
     if (!id) {
       warnings.push("No GUID for " + a.path);
       continue;
