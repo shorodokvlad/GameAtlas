@@ -9,3 +9,6 @@ test-results/
 
 src-tauri/target/
 src-tauri/gen/
+
+scripts/roslyn/obj/
+scripts/roslyn/bin/
