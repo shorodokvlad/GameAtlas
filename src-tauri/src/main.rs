@@ -250,6 +250,10 @@ async fn save_design(text: String, gameplay: Option<bool>) -> Result<bool> {
     .await
 }
 #[tauri::command]
+async fn save_blueprint(text: String) -> Result<bool> {
+    save_export(text, "Blueprint", "json", "Blueprint.gameatlas.json").await
+}
+#[tauri::command]
 async fn save_playtest(text: String) -> Result<bool> {
     save_export(text, "Playtest", "json", "Playtest.json").await
 }
@@ -310,6 +314,7 @@ fn main() {
             tree,
             historical,
             save_design,
+            save_blueprint,
             save_playtest,
             playtest,
             editor_poll,

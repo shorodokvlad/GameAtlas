@@ -168,3 +168,13 @@ export async function savePlaytest(id: string, text: string) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+export async function saveBlueprint(text: string) {
+  if (desktop) return invoke<boolean>("save_blueprint", { text });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(
+    new Blob([text], { type: "application/json" }),
+  );
+  link.download = "Blueprint.gameatlas.json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
