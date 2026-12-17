@@ -27,7 +27,7 @@ Browsers with the directory picker API check for changes every 15 seconds while 
 
 - The index covers non-hidden files under Assets and reads ProjectSettings/ProjectVersion.txt for the Unity version.
 - Links come from GUIDs in Unity metadata and supported serialized text formats. Binary data, files over 8 MiB for reference parsing, runtime loads and code-generated relationships can leave gaps. An unresolved reference may point into a package. A zero count does not prove an asset is safe to delete.
-- Common browser image formats have previews. Other assets use type icons. Dependencies shows one hop at a time.
+- Common browser image formats have previews. Other assets use type icons. Dependencies shows one or two levels of references.
 - The library tracks files. Gameplay concepts such as upgrade trees and character progression are future work.
 
 ## Verify
@@ -40,3 +40,11 @@ npm run test:e2e
 ```
 
 With Google Chrome installed, use CHROME=chrome npm run test:e2e on macOS or Linux to run the browser tests with Chrome instead.
+
+## Exploring dependencies
+
+![Emberfall scene and prefab references](docs/dependencies.png)
+
+Open **Dependencies** from the inspector. Arrows point from the asset holding a reference to the asset it uses. Click a node to select it and rebuild the view around it. Drag the background to pan, scroll to zoom, or use the fit button to recenter.
+
+**Direct** shows immediate links. **2 levels** also follows users of users and dependencies of dependencies. Shared assets appear once, with all indexed links between visible nodes. The graph limits each column to 12 assets and flags partial views. Use the inspector for every direct link.
