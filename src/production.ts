@@ -165,3 +165,57 @@ export function samplePlan(assets: Map<string, Asset>): Plan {
     }),
   };
 }
+
+export function parsePlan(value: unknown): Plan {
+  const invalid = () => {
+    throw Error("Choose a valid GameAtlas production plan.");
+  };
+  if (
+    !value ||
+    typeof value !== "object" ||
+    !("tasks" in value) ||
+    !("milestones" in value) ||
+    !Array.isArray(value.tasks) ||
+    !Array.isArray(value.milestones)
+  )
+    return invalid();
+  const date = (v: unknown) =>
+    typeof v === "string" &&
+    (!v ||
+      (/^\d{4}-\d{2}-\d{2}$/.test(v) &&
+        localDay(new Date(v + "T12:00:00")) === v));
+  const ids = new Set<string>();
+  const check = (id: unknown) => {
+    if (typeof id !== "string" || !id || ids.has(id)) return invalid();
+    ids.add(id);
+  };
+  for (const m of value.milestones) {
+    if (
+      !m ||
+      typeof m.name !== "string" ||
+      !m.name.trim() ||
+      typeof m.version !== "string" ||
+      typeof m.released !== "boolean" ||
+      !date(m.date)
+    )
+      return invalid();
+    check(m.id);
+  }
+  const milestones = new Set(ids);
+  for (const t of value.tasks) {
+    if (
+      !t ||
+      ![t.title, t.description, t.asset, t.feature, t.path, t.milestone].every(
+        (v) => typeof v === "string",
+      ) ||
+      !t.title.trim() ||
+      !date(t.due) ||
+      !lanes.includes(t.status) ||
+      !priorities.includes(t.priority) ||
+      (t.milestone && !milestones.has(t.milestone))
+    )
+      return invalid();
+    check(t.id);
+  }
+  return reconcile({ tasks: value.tasks, milestones: value.milestones });
+}

@@ -65,3 +65,38 @@ test("plan a release, drag a task, reopen it and inspect linked artwork", async 
     390,
   );
 });
+test("browser projects can restore a plan after reopening the folder", async ({
+  page,
+}, info) => {
+  const { mkdir, writeFile } = await import("node:fs/promises");
+  const folder = info.outputPath("Sample");
+  await mkdir(folder + "/Assets", { recursive: true });
+  await writeFile(folder + "/Assets/Test.cs", "class Test {}");
+  await page.addInitScript(() =>
+    Object.defineProperty(window, "showDirectoryPicker", { value: undefined }),
+  );
+  async function load() {
+    await page.goto("/");
+    const pick = page.waitForEvent("filechooser");
+    await page.getByText("Open project").click();
+    await (await pick).setFiles(folder);
+    await expect(page.locator("aside h2")).toHaveText("Test.cs");
+    await page.getByRole("button", { name: "Production", exact: true }).click();
+  }
+  await load();
+  await page.getByText("New task").click();
+  await page.getByLabel("Task title").fill("Test round trip");
+  await page.getByText("Save task").click();
+  const pending = page.waitForEvent("download");
+  await page.getByText("Export plan").click();
+  const path = info.outputPath("plan.json");
+  await (await pending).saveAs(path);
+  await load();
+  await page.locator(".production input[type=file]").setInputFiles(path);
+  await page.getByText("Replace plan").click();
+  await expect(page.locator(".task")).toContainText("Test round trip");
+  await page.getByText("Test round trip").click();
+  await page.getByText("Delete", { exact: true }).click();
+  await page.getByText("Confirm deletion").click();
+  await expect(page.locator(".task")).toHaveCount(0);
+});

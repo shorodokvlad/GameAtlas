@@ -1,3 +1,4 @@
+import { parsePlan } from "../src/production.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -51,4 +52,15 @@ test("unique asset identifiers survive renames and duplicates fall back to paths
   );
   assert.equal(duplicate.byId.has(id), false);
   assert.equal(duplicate.byId.size, 2);
+});
+test("plan import checks dates, references and duplicate identifiers", () => {
+  const t = { ...newTask(), title: "Build demo" };
+  const plan = { tasks: [t], milestones: [] };
+  assert.deepEqual(parsePlan(plan), plan);
+  for (const tasks of [
+    [t, t],
+    [{ ...t, milestone: "missing" }],
+    [{ ...t, due: "2026-02-31" }],
+  ])
+    assert.throws(() => parsePlan({ ...plan, tasks }));
 });

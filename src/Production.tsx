@@ -29,6 +29,7 @@ import {
   links,
   reconcile,
   samplePlan,
+  parsePlan,
   type Task,
   type Plan,
   type Milestone,
@@ -43,7 +44,7 @@ function readPlan(folder: Folder, assets: Map<string, Asset>) {
   const key = storeKey(folder);
   if (key) {
     const saved = localStorage.getItem(key);
-    if (saved) return JSON.parse(saved) as Plan;
+    if (saved) return parsePlan(JSON.parse(saved));
   }
   return folder === demo
     ? samplePlan(assets)
@@ -74,14 +75,42 @@ export function Production({
   const { assets } = index;
   const refs = useMemo(() => links(assets), [assets]);
   const art = useMemo(() => catalog(assets), [assets]);
-  const [plan, setPlan] = useState<Plan>(() => readPlan(folder, assets));
+  const [start] = useState(() => {
+    try {
+      return { plan: readPlan(folder, assets), failed: false };
+    } catch {
+      return { plan: { tasks: [], milestones: [] } as Plan, failed: true };
+    }
+  });
+  const [plan, setPlan] = useState(start.plan);
+  const [pending, importPlan] = useState<Plan | null>(null);
+  const picker = useRef<HTMLInputElement>(null);
+  function download() {
+    const data = JSON.stringify({
+      format: "gameatlas-production-1",
+      project: folder.name,
+      plan,
+    });
+    const url = URL.createObjectURL(
+      new Blob([data], { type: "application/json" }),
+    );
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "production.gameatlas.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
   const [view, V] = useState(initial ? "Board" : "Overview"),
     [query, Q] = useState(""),
     [priority, P] = useState(""),
     [release, R] = useState(""),
     [feature, F] = useState("");
   const [today, D] = useState(localDay());
-  const [error, E] = useState("");
+  const [error, E] = useState(
+    start.failed
+      ? "Saved planning data could not be loaded. Storage is disabled to preserve existing data."
+      : "",
+  );
   const [edit, B] = useState<Editor | null>(() =>
     initial
       ? { ...newTask(), asset: refs.byPath.get(initial) ?? "", path: initial }
@@ -127,6 +156,7 @@ export function Production({
     sessions.set(folder, updated);
     try {
       const key = storeKey(folder);
+      if (start.failed) return;
       if (key) localStorage.setItem(key, JSON.stringify(updated));
       E("");
     } catch {
@@ -305,10 +335,51 @@ export function Production({
       </div>
       {error && <p role="alert">{error}</p>}
       {!storeKey(folder) && (
-        <p>
-          Browser folder plans last until reload or project switch. Use the Mac
-          app for persistent planning.
-        </p>
+        <div className="prodBar">
+          <small>Export before reloading or switching projects.</small>
+          <button onClick={download}>Export plan</button>
+          <button onClick={() => picker.current?.click()}>Import plan</button>
+          <input
+            hidden
+            ref={picker}
+            type="file"
+            accept=".json"
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (!file) return;
+              try {
+                const data = JSON.parse(await file.text());
+                if (
+                  data.format !== "gameatlas-production-1" ||
+                  data.project !== folder.name
+                )
+                  throw Error("Select a plan for " + folder.name);
+                importPlan(parsePlan(data.plan));
+                E("");
+              } catch (e) {
+                importPlan(null);
+                E(String(e));
+              }
+            }}
+          />
+          {pending && (
+            <div role="alert">
+              Replace this plan with {pending.tasks.length} tasks and{" "}
+              {pending.milestones.length} milestones?
+              <button
+                onClick={() => {
+                  save(pending);
+                  importPlan(null);
+                  board();
+                }}
+              >
+                Replace plan
+              </button>
+              <button onClick={() => importPlan(null)}>Cancel import</button>
+            </div>
+          )}
+        </div>
       )}
       {view === "Overview" && (
         <>
