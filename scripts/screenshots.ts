@@ -12,6 +12,7 @@ try {
     });
     for (const [view, file] of Object.entries({
       Library: "preview",
+      Production: "production",
       "Game content": "content",
       Dependencies: "dependencies",
       "World explorer": "world",
@@ -26,6 +27,8 @@ try {
           .locator("nav")
           .getByRole("button", { name: view, exact: true })
           .click();
+      if (file === "production")
+        await page.getByRole("button", { name: "Board", exact: true }).click();
       if (file === "health")
         await page.getByText("Characters & enemies", { exact: true }).click();
       if (file === "design") {

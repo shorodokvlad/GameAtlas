@@ -38,6 +38,7 @@ To explore your game, choose **Open project** and select the Unity root containi
 
 | Question | Where to look |
 | --- | --- |
+| What is left for the next release? | [Production](docs/guide.md#production) tracks tasks, linked assets, feature progress and milestones. |
 | Which assets depend on this file? | [Dependencies](docs/guide.md#exploring-dependencies) shows incoming and outgoing links. |
 | Which characters, weapons and upgrades exist? | [Game content](docs/guide.md#game-content) groups assets and explains each match. |
 | What does each scene reference? | [World explorer](docs/guide.md#world-explorer) maps scenes and their inventories. |
@@ -51,6 +52,8 @@ To explore your game, choose **Open project** and select the Unity root containi
 | **Development history** | **Design document** |
 | [![Comparing two sample revisions](docs/history.png)](docs/history.png) | [![Editing the Ash Knight profile](docs/design.png)](docs/design.png) |
 
+[![Production board with Emberfall tasks grouped by status](docs/production.png)](docs/guide.md#production)
+
 ## Choose your workflow
 
 | Feature | Browser | macOS desktop |
@@ -58,6 +61,7 @@ To explore your game, choose **Open project** and select the Unity root containi
 | Project access | Choose a folder per session | Recent projects and automatic reopening |
 | Refresh | Every 15 seconds with directory access, otherwise reselect the folder | Native file watcher with periodic refresh |
 | Git history | [Import a local export](docs/guide.md#committed-changes) | Automatic checks every 20 seconds |
+| Production plans | Export and import a plan file | Saved locally per project |
 | Snapshots and project notes | Export before switching or reloading | Saved locally per project |
 
 ### Build the macOS app

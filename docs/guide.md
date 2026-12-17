@@ -127,3 +127,18 @@ Open **Design document** to browse the current catalog. Write the game's premise
 - Rescans regenerate the catalog and relationships. Edits follow unique Unity GUIDs, falling back to the relative asset path for absent or duplicate GUIDs. Removed entries disappear from the document. Their notes can return if the same identifier reappears.
 - Desktop edits are stored locally in the app's webview storage by absolute project path. The demo has its own local storage. Browser-selected project edits last only for the open session. Export before reloading or switching projects.
 - **Export Markdown** includes the project overview and every current profile regardless of search or status filters. Development notes are excluded unless you tick **Include development notes**. Review relative paths and descriptions before sharing the file. The Markdown file is a readable export and cannot restore editor state.
+
+## Production
+
+![Emberfall production board with deadlines, priorities and linked Unity assets](production.png)
+
+Open **Production** to see deadlines, feature progress, release targets and project inventory. The Emberfall demo includes sample work. Your own project starts with an empty plan.
+
+1. Choose **New milestone**. Give it a name, release version and target date. Open **View tasks** to work within that milestone.
+2. Choose **New task** or use **Create task** in the asset inspector. Add a description, feature, priority, due date and optional asset. Use the same feature name to group related work.
+3. Drag cards between Backlog, In progress, Review and Done. You can also open a card and change **Status** with the keyboard. Each column sorts by priority, then earliest deadline. A task becomes overdue after the due date in your local time zone.
+4. Click a linked asset to open it in the library. Links follow unique Unity GUIDs across renames. Assets without a unique GUID use their relative path. Reconnect missing links in the task editor.
+5. Check **Overview** for feature completion. Progress counts Done tasks out of all assigned tasks. Design document statuses remain independent. Choose a feature to filter the board.
+6. In **Milestones**, choose **Mark released** once the milestone has tasks and all are Done. Adding unfinished work, reopening a task or emptying a release clears its released status. Deleting a milestone keeps the tasks as unscheduled work. Release status is local planning data and never publishes a build or creates Git tags.
+
+The Mac app saves plans locally by project path. The demo has separate local storage. In a browser-selected project, use **Export plan** before reloading or switching folders. Reopen the project, choose **Import plan**, check the counts and confirm replacement. The browser checks the project folder name. Verify the correct project when two folders have the same name. Exported JSON contains task descriptions and relative asset paths. Keep private plans out of public repositories.
