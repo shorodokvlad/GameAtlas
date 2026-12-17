@@ -235,6 +235,24 @@ async fn historical(
         &["cat-file", "blob", &format!("{id}:./{path}")],
     )?))
 }
+#[tauri::command]
+async fn save_design(text: String) -> Result<bool> {
+    let Some(file) = rfd::AsyncFileDialog::new()
+        .set_title("Export design document")
+        .add_filter("Markdown", &["md"])
+        .set_file_name("Game-design.md")
+        .save_file()
+        .await
+    else {
+        return Ok(false);
+    };
+    let path = file.path();
+    if path.extension().and_then(|s| s.to_str()) != Some("md") {
+        return Err("Choose a filename ending in .md".into());
+    }
+    fs::write(path, text).map_err(err)?;
+    Ok(true)
+}
 fn main() {
     tauri::Builder::default()
         .setup(|app| {
@@ -250,7 +268,8 @@ fn main() {
             archive,
             commits,
             tree,
-            historical
+            historical,
+            save_design
         ])
         .run(tauri::generate_context!())
         .expect("GameAtlas failed to start")

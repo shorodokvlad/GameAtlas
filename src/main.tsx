@@ -1,3 +1,5 @@
+import { DesignView } from "./DesignView.tsx";
+import { BookOpen } from "lucide-react";
 import { Health } from "./Health.tsx";
 import { Activity } from "lucide-react";
 import {
@@ -357,6 +359,7 @@ function App() {
           {[
             "Library",
             "Game content",
+            "Design document",
             "World explorer",
             "Dependencies",
             "Development history",
@@ -366,6 +369,7 @@ function App() {
             const Icon = [
               Boxes,
               Gamepad2,
+              BookOpen,
               MapPin,
               Network,
               History,
@@ -434,7 +438,18 @@ function App() {
                   : null}
             </small>
           </h1>
-          {page === "Project health" && index ? (
+          {page === "Design document" && index ? (
+            <DesignView
+              key={folder.root ?? folder.name}
+              folder={folder}
+              assets={index.assets}
+              Preview={Preview}
+              open={(p) => {
+                follow(p);
+                V("Dependencies");
+              }}
+            />
+          ) : page === "Project health" && index ? (
             <Health
               index={index}
               Preview={Preview}
@@ -607,6 +622,7 @@ function App() {
           )}
         </main>
         {current &&
+          page !== "Design document" &&
           page !== "Project health" &&
           page !== "Development history" &&
           page !== "World explorer" &&
