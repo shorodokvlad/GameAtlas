@@ -96,3 +96,31 @@ test("switch locations, separate content from files and retain scene after inspe
   await world.click();
   await expect(page.locator(".inventory h2")).toHaveText("Keep.unity");
 });
+test("compare timeline versions, filter scene changes and round-trip a snapshot", async ({
+  page,
+}, info) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Development history" }).click();
+  await expect(page.locator(".change")).toHaveCount(3);
+  await page
+    .getByLabel("Location", { exact: true })
+    .selectOption("Assets/Scenes/Keep.unity");
+  await expect(page.locator(".change")).toHaveCount(1);
+  await expect(page.locator(".change")).toContainText("Pickup.cs");
+  await page.getByLabel("Compare against").selectOption("2");
+  await page.getByLabel("Category", { exact: true }).selectOption("Upgrades");
+  await expect(page.locator(".change")).toContainText("ExtraHeart.asset");
+  await page.getByText("Capture snapshot").click();
+  await expect(page.locator(".diff h2")).toHaveText("Snapshot 1");
+  await expect(page.locator(".change")).toHaveCount(0);
+  const pending = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export", exact: true }).click();
+  const exportPath = info.outputPath("history.gameatlas.json");
+  await (await pending).saveAs(exportPath);
+  await page.reload();
+  await page.getByRole("button", { name: "Development history" }).click();
+  await page.locator(".history input[type=file]").setInputFiles(exportPath);
+  await expect(page.locator(".diff h2")).toHaveText("Snapshot 1");
+  await page.getByText("Return to project").click();
+  await expect(page.locator(".diff h2")).toHaveText("Balance pickups");
+});

@@ -68,3 +68,33 @@ Choose **World explorer** and click a scene or use the scene selector. Drag to p
 **Content** groups paired artwork with prefabs and omits scripts. **All files** includes scripts and separate images. Both follow indexed dependencies through nested assets and stop at other scenes. Each file appears once, regardless of instance count. A reference does not guarantee an object spawns in the scene.
 
 Try **Forest → Enemies**, then **Keep → All files** and search for Knight.png. Open a row to inspect its dependency graph. Returning to World explorer preserves your scene selection for the current project.
+
+## Development history
+
+![Emberfall development timeline](docs/history.png)
+
+Open **Development history** to explore three synthetic Emberfall revisions. Select a timeline entry and choose an older baseline under **Compare against**. Filter by category, scene or change type. Click a change type again to clear it.
+
+### Committed changes
+
+Run this command from GameAtlas with a trusted Unity project path and a recent Git installation supporting --no-lazy-fetch.
+
+```sh
+npm run history -- "/path/to/Unity project"
+```
+
+Choose **Import history** and select the printed .gameatlas.json file. The command reads the last 20 first-parent commits affecting Assets on the current branch. It reads local Git trees and blobs without checking out another revision. Large projects can take time to scan. Rerun the command to include new commits.
+
+Exports contain commit subjects, identifiers, timestamps, asset paths, categories, file fingerprints and scene membership. Keep them private if those details are sensitive. Generated exports are ignored by Git. They contain metadata only and cannot restore project files.
+
+### Local changes
+
+Use **Capture snapshot** after the project scan completes. For a live folder, refresh before capturing if changes are recent. Manual snapshots compare file sizes, modification times, GUIDs and indexed references. Touching a file can register a change and edits preserving all these signals can be missed. Git comparisons use blob IDs for each asset and its metadata.
+
+**Export** saves the current timeline. Export before reloading or switching projects. Imported timelines are read-only and separate from the current session. **Return to project** restores the session timeline.
+
+### Reading comparisons
+
+- Added and removed refer to paths. Moving a file counts as a removal and an addition.
+- Reclassified indicates a change in category or scene membership without a file fingerprint change.
+- Location filters include files associated with that scene in either version. Category uses the newer classification for retained files. Counts measure changed files, not gameplay completion.
