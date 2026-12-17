@@ -56,3 +56,21 @@ test("read selected snapshot and exclude Library", async ({ page }, info) => {
   await page.getByText("Scan report").click();
   await expect(page.locator("main")).toContainText("Hero.cs");
 });
+test("browse gameplay categories, check evidence and follow the selected prefab", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Game content" }).click();
+  const categories = page.locator(".categories");
+  await expect(page.locator(".card")).toHaveCount(20);
+  await categories.getByText("Upgrades").click();
+  await expect(page.locator(".evidence")).toContainText("Folder · Upgrades");
+  await categories.getByText("Enemies").click();
+  await expect(page.locator(".card")).toHaveCount(2);
+  await page.getByRole("searchbox").fill("moss");
+  await expect(page.locator("aside h2")).toHaveText("Moss Slime.prefab");
+  await expect(page.locator("aside img")).toBeVisible();
+  await expect(page.locator(".evidence")).toContainText("slime");
+  await page.getByText("View dependencies").click();
+  await expect(page.locator(".graph")).toContainText("Moss Slime.png");
+});

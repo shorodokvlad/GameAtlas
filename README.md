@@ -48,3 +48,13 @@ With Google Chrome installed, use CHROME=chrome npm run test:e2e on macOS or Lin
 Open **Dependencies** from the inspector. Arrows point from the asset holding a reference to the asset it uses. Click a node to select it and rebuild the view around it. Drag the background to pan, scroll to zoom, or use the fit button to recenter.
 
 **Direct** shows immediate links. **2 levels** also follows users of users and dependencies of dependencies. Shared assets appear once, with all indexed links between visible nodes. The graph limits each column to 12 assets and flags partial views. Use the inspector for every direct link.
+
+## Game content
+
+![Gameplay categories and evidence in the inspector](docs/content.png)
+
+Open **Game content** to browse characters, enemies, weapons, items, locations, abilities, upgrades and systems. Select a category, search within it and check the inspector for the reason behind a suggestion. Use **View dependencies** to inspect the underlying Unity references.
+
+The local rules in src/content.ts treat scenes as locations, then check the nearest matching folder, filename words and linked script names for prefabs. Conflicting script categories and unmatched entries remain unclassified. Rules use English naming conventions and can misclassify assets. Counts describe catalog entries, not verified in-game entities or completion status.
+
+A prefab with a direct reference to a same-named image uses that image for its preview. The catalog hides the paired image card. The library keeps both files. No Unity files are edited.
