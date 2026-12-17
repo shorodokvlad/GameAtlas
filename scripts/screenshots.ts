@@ -13,6 +13,7 @@ try {
     for (const [view, file] of Object.entries({
       Library: "preview",
       Production: "production",
+      "Project graph": "architecture",
       "Game content": "content",
       Dependencies: "dependencies",
       "World explorer": "world",
@@ -27,6 +28,13 @@ try {
           .locator("nav")
           .getByRole("button", { name: view, exact: true })
           .click();
+      if (file === "architecture") {
+        await page
+          .locator(".archLegend")
+          .getByText("1 inferred link")
+          .waitFor();
+        await page.locator(".react-flow__edge-path").first().waitFor();
+      }
       if (file === "production")
         await page.getByRole("button", { name: "Board", exact: true }).click();
       if (file === "health")

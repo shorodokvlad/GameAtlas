@@ -142,3 +142,15 @@ Open **Production** to see deadlines, feature progress, release targets and proj
 6. In **Milestones**, choose **Mark released** once the milestone has tasks and all are Done. Adding unfinished work, reopening a task or emptying a release clears its released status. Deleting a milestone keeps the tasks as unscheduled work. Release status is local planning data and never publishes a build or creates Git tags.
 
 The Mac app saves plans locally by project path. The demo has separate local storage. In a browser-selected project, use **Export plan** before reloading or switching folders. Reopen the project, choose **Import plan**, check the counts and confirm replacement. The browser checks the project folder name. Verify the correct project when two folders have the same name. Exported JSON contains task descriptions and relative asset paths. Keep private plans out of public repositories.
+
+## Project graph
+
+![Gameplay groups and directed references in Emberfall](architecture.png)
+
+Choose **Project graph** for a project-wide overview. Switch between **Gameplay** and **Asset types**. Each file belongs to one group, including paired artwork. Internal links stay inside the group count. Arrows point from a user to its dependency. Solid mint arrows show Unity references. Dashed amber arrows show possible C# references.
+
+- Select a group to browse its files. **Links** lists relationships touching that group, including internal links. Clear the group to search the whole index. Try searching for `pickup inventory` in Emberfall. Search terms can match either path, a group or the inferred type name.
+- Select a file or choose **Analyze impact** in the library inspector. **Impact** follows incoming links at every depth, counts each dependent once and shows the next step on one shortest path. **References** shows direct outgoing links. Click a file to center the graph on it. The drawing shows two levels with at most six assets per column. The lists remain searchable beyond those limits.
+- Open **Systems** and select **InventoryManager.cs**. Turn off **Infer C# links** to remove the inferred link from Pickup while keeping the serialized link from Ember Chest.
+
+The graph reads local C# files only when script inference is enabled in this view. It matches identifier tokens to type declarations found in a single source file. It skips binary, unreadable and larger-than-2-MiB scripts. It does not execute or compile the code. Namespace collisions, generated code, reflection and conditional builds can produce missing or incorrect results. Any inferred step marks the displayed impact path as inferred. These hints stay separate from the Unity index and do not change project health findings. Check actual behavior in Unity before changing or removing an asset.

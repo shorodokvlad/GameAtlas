@@ -39,6 +39,7 @@ To explore your game, choose **Open project** and select the Unity root containi
 | Question | Where to look |
 | --- | --- |
 | What is left for the next release? | [Production](docs/guide.md#production) tracks tasks, linked assets, feature progress and milestones. |
+| How could a change affect the game? | [Project graph](docs/guide.md#project-graph) groups assets, searches relationships and traces potential impact across scenes and C# scripts. |
 | Which assets depend on this file? | [Dependencies](docs/guide.md#exploring-dependencies) shows incoming and outgoing links. |
 | Which characters, weapons and upgrades exist? | [Game content](docs/guide.md#game-content) groups assets and explains each match. |
 | What does each scene reference? | [World explorer](docs/guide.md#world-explorer) maps scenes and their inventories. |
