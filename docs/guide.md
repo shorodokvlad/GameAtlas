@@ -154,3 +154,31 @@ Choose **Project graph** for a project-wide overview. Switch between **Gameplay*
 - Open **Systems** and select **InventoryManager.cs**. Turn off **Infer C# links** to remove the inferred link from Pickup while keeping the serialized link from Ember Chest.
 
 The graph reads local C# files only when script inference is enabled in this view. It matches identifier tokens to type declarations found in a single source file. It skips binary, unreadable and larger-than-2-MiB scripts. It does not execute or compile the code. Namespace collisions, generated code, reflection and conditional builds can produce missing or incorrect results. Any inferred step marks the displayed impact path as inferred. These hints stay separate from the Unity index and do not change project health findings. Check actual behavior in Unity before changing or removing an asset.
+
+## Unity Editor
+
+The optional [Editor package](../unity/README.md) connects Unity 6000.7 or later to the **macOS desktop app**. The browser continues to use the file scanner. Only install this package in projects where you intend to enable the bridge. It runs in the Editor and is excluded from player builds.
+
+![Unity Editor view with a simulated Forest hierarchy and an Actor component showing a broken reference](unity.png)
+
+### Connect a project
+
+1. Open a trusted project in Unity. In Package Manager, choose **Install package from disk** and select [unity/package.json](../unity/package.json) from this checkout. Unity records a local package dependency, so keep the package directory available.
+2. Open the same project root in GameAtlas for Mac. Choose **Unity Editor** in the sidebar.
+3. In Unity, turn on **Tools > GameAtlas > Live connection**. It starts disabled each Editor session. Allow a few seconds for the first snapshot.
+4. Search the hierarchy by object, scene or component name. Inactive objects remain visible. Inspect a component or choose **Issues** to filter missing scripts and broken object references.
+5. Choose **Select in Unity** on a scene object or in the GameAtlas library inspector. Unity selects and highlights the target. For a ScriptableObject, choose its asset in Unity and click its path above the GameAtlas hierarchy to see its fields.
+
+### Scope and privacy
+
+- The bridge observes loaded scenes and the selected ScriptableObject under Assets. It does not open other scenes, change fields or save your project. Snapshots update after Editor change events and can pause during compilation. Selecting an asset in Unity can trigger normal Editor selection callbacks.
+- Only visible serialized fields are inspected. Supported values include numbers, booleans, enum values, strings and object references. Empty optional references are allowed. A missing object with a retained Unity entity ID is flagged. Unity may discard invalid IDs, so a clean view cannot guarantee complete coverage.
+- Each snapshot is limited to 1,500 GameObjects, 80 hierarchy levels and 16,000 fields. Each component inspects at most 96 properties and keeps up to 32 supported fields. String values are capped at 160 characters. The desktop reader rejects snapshots over 16 MiB.
+- While enabled, the bridge exchanges local JSON under `~/Library/Application Support/dev.gameatlas.desktop/bridge/` in a folder keyed by the project path. Names and serialized values may contain private information. No network listener is opened. Disable **Live connection** to stop requests and remove current exchange files. An abnormal shutdown can leave stale data on disk. GameAtlas stops displaying data after the heartbeat expires.
+- If the connection drops, verify both apps use the same project path, finish compilation and toggle the connection again. A hierarchy change can invalidate a pending selection. Select the object again from the refreshed list.
+
+### Test the package
+
+Run `npm run test:unity` on a Mac with a licensed Unity Editor. Set `UNITY_EDITOR` to override the default 6000.7.0f1 executable path. The command creates a disposable project under /private/tmp and prints its location. Its fixture intentionally creates broken references to verify diagnostics. The project and smoke.log remain there for inspection. Keep these fixtures out of your game.
+
+Run `CHROME=chrome UNITY_PREVIEW=docs/unity.png npx playwright test tests/unity.spec.ts` to regenerate the simulated connection screenshot. The Playwright test exercises the frontend separately from the native and Unity tests.
