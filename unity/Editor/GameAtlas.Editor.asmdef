@@ -1,0 +1,5 @@
+{
+  "name": "GameAtlas.Editor",
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true
+}

@@ -1,0 +1,8 @@
+{
+  "name": "dev.gameatlas.editor",
+  "displayName": "GameAtlas Editor Bridge",
+  "version": "0.1.0",
+  "unity": "6000.7",
+  "description": "Inspect loaded scenes and select assets from the GameAtlas macOS app.",
+  "license": "AGPL-3.0-only"
+}
