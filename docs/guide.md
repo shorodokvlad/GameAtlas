@@ -65,6 +65,29 @@ The local rules in [src/content.ts](../src/content.ts) treat scenes as locations
 
 A prefab with a direct reference to a same-named image uses that image for its preview. The catalog hides the paired image card. The library keeps both files. No Unity files are edited.
 
+## Gameplay analysis
+
+Open **Gameplay analysis** to scan C# scripts and text-serialized Unity .asset and .prefab files. Mechanics are inferred from names. Use the file and line on a finding to check its meaning.
+
+![Emberfall coin rewards and potion costs](gameplay.png)
+
+- In **Resource flows**, choose `InventoryManager.coins` in the demo. Set CollectBounty to 3 and BuyPotion to 2. Starting with 40 coins, three rewards add 75 and two purchases cost 30, leaving 85. Reset scenario clears the counts. Including a variable cost makes the result unknown.
+- **Progression** follows resolved Unity references in recognized fields such as `nextQuest` and prerequisites. An arrow runs from the earlier step to the later one.
+- **Balance** compares matching numeric fields. Check units, prefab overrides and runtime limits in Unity before changing values.
+- **Export Markdown** saves findings and progression links with source locations. Scenario counts are temporary and stay out of the report.
+
+### Optional C# analysis
+
+For symbol resolution and constant expressions, run this command from the GameAtlas checkout with the .NET 10 SDK.
+
+```sh
+npm run analyze -- "/path/to/Unity project"
+```
+
+Set `GAMEATLAS_DOTNET` to the dotnet executable if needed. On macOS the command can also find an SDK bundled with Unity Hub editors. Choose **Import Roslyn report** and select the generated JSON file printed by the command. Regenerate it after changing scripts. GameAtlas checks script hashes against the current scan.
+
+Roslyn reads source in Assets without executing game code. It uses .NET references only, so Unity-specific types, conditional compilation and external assemblies can leave gaps. Both modes use static analysis. Projections assume each selected change occurs once per action and omit runtime conditions such as cooldowns and inventory caps. Keep reports private if project paths or symbol names are sensitive.
+
 ## World explorer
 
 ![Forest and Keep in the Emberfall scene map](world.png)

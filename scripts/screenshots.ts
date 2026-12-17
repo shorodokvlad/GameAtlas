@@ -15,6 +15,7 @@ try {
       Production: "production",
       "Project graph": "architecture",
       "Game content": "content",
+      "Gameplay analysis": "gameplay",
       Dependencies: "dependencies",
       "World explorer": "world",
       "Development history": "history",
@@ -28,6 +29,14 @@ try {
           .locator("nav")
           .getByRole("button", { name: view, exact: true })
           .click();
+      if (file === "gameplay") {
+        await page.getByText("Resource flows", { exact: true }).click();
+        await page
+          .getByLabel("Resource", { exact: true })
+          .selectOption("InventoryManager.coins");
+        await page.getByLabel("CollectBounty actions").fill("3");
+        await page.getByLabel("BuyPotion actions").fill("2");
+      }
       if (file === "architecture") {
         await page
           .locator(".archLegend")
