@@ -6,3 +6,6 @@ coverage/
 playwright-report/
 test-results/
 *.gameatlas.json
+
+src-tauri/target/
+src-tauri/gen/

@@ -1,5 +1,6 @@
 import { relevant, type Source } from "./indexer.ts";
 export type Folder = {
+  root?: string;
   name: string;
   files: () => Promise<Source[]>;
   live: boolean;

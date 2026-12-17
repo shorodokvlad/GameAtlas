@@ -1,0 +1,295 @@
+use notify::{RecursiveMode, Watcher};
+use serde::Serialize;
+use std::{
+    fs,
+    path::{Path, PathBuf},
+    process::Command,
+    sync::{
+        atomic::{AtomicU64, Ordering},
+        Arc, Mutex,
+    },
+    time::UNIX_EPOCH,
+};
+use tauri::{Manager, State};
+type Result<T> = std::result::Result<T, String>;
+fn err(e: impl ToString) -> String {
+    e.to_string()
+}
+struct Library {
+    dir: PathBuf,
+    roots: Mutex<Vec<PathBuf>>,
+    watch: Mutex<Option<notify::RecommendedWatcher>>,
+    tick: Arc<AtomicU64>,
+}
+impl Library {
+    fn new(dir: PathBuf) -> Self {
+        let roots = fs::read(dir.join("projects.json"))
+            .ok()
+            .and_then(|b| serde_json::from_slice(&b).ok())
+            .unwrap_or_default();
+        Self {
+            dir,
+            roots: Mutex::new(roots),
+            watch: Mutex::new(None),
+            tick: Arc::default(),
+        }
+    }
+    fn root(&self, path: &Path) -> Result<PathBuf> {
+        if !self.roots.lock().unwrap().contains(&path.to_owned())
+            || path.canonicalize().map_err(err)? != path
+        {
+            return Err("Select this project again".into());
+        }
+        Ok(path.to_owned())
+    }
+    fn activate(&self, path: PathBuf, register: bool) -> Result<()> {
+        if !register {
+            self.root(&path)?;
+        }
+        let assets = path.join("Assets");
+        if !assets.is_dir() || assets.canonicalize().map_err(err)? != assets {
+            return Err("Choose a project containing an Assets directory".into());
+        }
+        let tick = self.tick.clone();
+        let mut watcher = notify::recommended_watcher(move |_: notify::Result<notify::Event>| {
+            tick.fetch_add(1, Ordering::Relaxed);
+        })
+        .map_err(err)?;
+        watcher
+            .watch(&assets, RecursiveMode::Recursive)
+            .map_err(err)?;
+        let mut list = self.roots.lock().unwrap();
+        let mut next = list.clone();
+        next.retain(|p| p != &path);
+        next.insert(0, path);
+        self.write("projects.json", &serde_json::to_vec(&next).map_err(err)?)?;
+        *list = next;
+        *self.watch.lock().unwrap() = Some(watcher);
+        Ok(())
+    }
+    fn write(&self, name: &str, data: &[u8]) -> Result<()> {
+        fs::create_dir_all(&self.dir).map_err(err)?;
+        let temp = self.dir.join(format!("{name}.tmp"));
+        fs::write(&temp, data).map_err(err)?;
+        fs::rename(temp, self.dir.join(name)).map_err(err)
+    }
+}
+#[tauri::command]
+fn projects(lib: State<Library>) -> Vec<PathBuf> {
+    lib.roots.lock().unwrap().clone()
+}
+#[tauri::command]
+async fn select_project(lib: State<'_, Library>, root: Option<PathBuf>) -> Result<Option<PathBuf>> {
+    let register = root.is_none();
+    let path = if let Some(p) = root {
+        p
+    } else if let Some(f) = rfd::AsyncFileDialog::new().pick_folder().await {
+        f.path().canonicalize().map_err(err)?
+    } else {
+        return Ok(None);
+    };
+    lib.activate(path.clone(), register)?;
+    Ok(Some(path))
+}
+#[tauri::command]
+fn revision(lib: State<Library>) -> u64 {
+    lib.tick.load(Ordering::Relaxed)
+}
+#[derive(Serialize)]
+struct File {
+    path: String,
+    size: u64,
+    modified: u64,
+}
+fn allowed(path: &str) -> bool {
+    (path.starts_with("Assets/") || path == "ProjectSettings/ProjectVersion.txt")
+        && path
+            .split('/')
+            .all(|s| !s.starts_with('.') && !s.is_empty())
+}
+fn walk(root: &Path, path: &Path, out: &mut Vec<File>) -> Result<()> {
+    let rel = path
+        .strip_prefix(root)
+        .map_err(err)?
+        .to_string_lossy()
+        .to_string();
+    if rel != "Assets" && !allowed(&rel) {
+        return Ok(());
+    }
+    let m = fs::symlink_metadata(path).map_err(err)?;
+    if m.is_dir() {
+        for entry in fs::read_dir(path).map_err(err)? {
+            walk(root, &entry.map_err(err)?.path(), out)?
+        }
+    } else if m.is_file() {
+        out.push(File {
+            path: rel,
+            size: m.len(),
+            modified: m
+                .modified()
+                .map_err(err)?
+                .duration_since(UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_micros() as u64,
+        })
+    }
+    Ok(())
+}
+#[tauri::command]
+async fn files(lib: State<'_, Library>, root: PathBuf) -> Result<Vec<File>> {
+    let root = lib.root(&root)?;
+    let mut out = vec![];
+    walk(&root, &root.join("Assets"), &mut out)?;
+    let version = root.join("ProjectSettings/ProjectVersion.txt");
+    if version.canonicalize().ok().as_ref() == Some(&version) {
+        walk(&root, &version, &mut out)?
+    }
+    Ok(out)
+}
+fn read(root: &Path, path: &str) -> Result<Vec<u8>> {
+    let p = root.join(path);
+    if !allowed(path) || p.canonicalize().map_err(err)? != p {
+        return Err("Outside project".into());
+    }
+    fs::read(p).map_err(err)
+}
+#[tauri::command]
+async fn asset(
+    lib: State<'_, Library>,
+    root: PathBuf,
+    path: String,
+) -> Result<tauri::ipc::Response> {
+    Ok(tauri::ipc::Response::new(read(&lib.root(&root)?, &path)?))
+}
+#[tauri::command]
+fn archive(lib: State<Library>, root: PathBuf, data: Option<String>) -> Result<String> {
+    use std::hash::{Hash, Hasher};
+    lib.root(&root)?;
+    let mut hash = std::collections::hash_map::DefaultHasher::new();
+    root.hash(&mut hash);
+    let name = format!("history-{:x}.json", hash.finish());
+    if let Some(s) = data {
+        lib.write(&name, s.as_bytes())?;
+        return Ok(String::new());
+    }
+    match fs::read_to_string(lib.dir.join(name)) {
+        Ok(s) => Ok(s),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(String::new()),
+        Err(e) => Err(err(e)),
+    }
+}
+fn git(root: &Path, args: &[&str]) -> Result<Vec<u8>> {
+    let result = Command::new("/usr/bin/git")
+        .current_dir(root)
+        .env("GIT_OPTIONAL_LOCKS", "0")
+        .env("GIT_NO_LAZY_FETCH", "1")
+        .args(args)
+        .output()
+        .map_err(err)?;
+    if !result.status.success() {
+        return Err(String::from_utf8_lossy(&result.stderr).to_string());
+    }
+    Ok(result.stdout)
+}
+fn valid(id: &str) -> bool {
+    matches!(id.len(), 40 | 64) && id.bytes().all(|c| c.is_ascii_hexdigit())
+}
+#[tauri::command]
+async fn commits(lib: State<'_, Library>, root: PathBuf) -> Result<String> {
+    let path = lib.root(&root)?;
+    git(
+        &path,
+        &[
+            "log",
+            "--no-show-signature",
+            "--first-parent",
+            "-20",
+            "--format=%H%x09%cI%x09%s",
+            "HEAD",
+            "--",
+            "Assets",
+        ],
+    )
+    .map(|v| String::from_utf8_lossy(&v).to_string())
+}
+#[tauri::command]
+async fn tree(lib: State<'_, Library>, root: PathBuf, id: String) -> Result<String> {
+    if !valid(&id) {
+        return Err("Invalid commit".into());
+    }
+    git(&lib.root(&root)?, &["ls-tree", "-rlz", &id, "--", "Assets"])
+        .map(|v| String::from_utf8_lossy(&v).to_string())
+}
+#[tauri::command]
+async fn historical(
+    lib: State<'_, Library>,
+    root: PathBuf,
+    id: String,
+    path: String,
+) -> Result<tauri::ipc::Response> {
+    if !valid(&id) || !allowed(&path) {
+        return Err("Invalid historical path".into());
+    }
+    Ok(tauri::ipc::Response::new(git(
+        &lib.root(&root)?,
+        &["cat-file", "blob", &format!("{id}:./{path}")],
+    )?))
+}
+fn main() {
+    tauri::Builder::default()
+        .setup(|app| {
+            app.manage(Library::new(app.path().app_data_dir()?));
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            projects,
+            select_project,
+            revision,
+            files,
+            asset,
+            archive,
+            commits,
+            tree,
+            historical
+        ])
+        .run(tauri::generate_context!())
+        .expect("GameAtlas failed to start")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn library_reopens_and_observes_only_selected_assets() {
+        let base = std::env::temp_dir().join(format!("atlas-test-{}", std::process::id()));
+        let root = base.join("Game");
+        fs::create_dir_all(root.join("Assets")).unwrap();
+        let root = root.canonicalize().unwrap();
+        let dir = base.join("Support");
+        let lib = Library::new(dir.clone());
+        assert!(lib.root(&root).is_err());
+        lib.activate(root.clone(), true).unwrap();
+        let reopened = Library::new(dir);
+        assert_eq!(reopened.root(&root).unwrap(), root);
+        reopened.activate(root.clone(), false).unwrap();
+        fs::write(root.join("Assets/Hero.cs"), "hero").unwrap();
+        for _ in 0..60 {
+            if reopened.tick.load(Ordering::Relaxed) > 0 {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        assert!(reopened.tick.load(Ordering::Relaxed) > 0);
+        assert_eq!(read(&root, "Assets/Hero.cs").unwrap(), b"hero");
+        assert!(read(&root, "Assets/../secret").is_err());
+        fs::write(root.join("secret"), "private").unwrap();
+        std::os::unix::fs::symlink(root.join("secret"), root.join("Assets/link")).unwrap();
+        assert!(read(&root, "Assets/link").is_err());
+        let mut files = vec![];
+        walk(&root, &root.join("Assets"), &mut files).unwrap();
+        assert_eq!(files.len(), 1);
+        drop(lib);
+        drop(reopened);
+        fs::remove_dir_all(base).unwrap()
+    }
+}
