@@ -1,3 +1,4 @@
+import { WorldView } from "./WorldView.tsx";
 import { Graph } from "./NetworkView.tsx";
 import { catalog, groups } from "./content.ts";
 import { useMemo, useEffect, useState, useRef } from "react";
@@ -101,6 +102,7 @@ function App() {
         : new Map<string, { group: string; reason: string; image?: Asset }>(),
     [content, index],
   );
+  const [location, setLocation] = useState("");
   const lock = useRef(false);
   async function load(open = false, auto = false) {
     if (lock.current) return;
@@ -134,6 +136,7 @@ function App() {
       F(target);
       I(next);
       if (open) {
+        setLocation("");
         P("");
         filter("All assets");
       }
@@ -235,30 +238,34 @@ function App() {
             {folder === demo && <em>DEMO</em>}
           </section>
           <label>Workspace</label>
-          {["Library", "Game content", "Dependencies", "Scan report"].map(
-            (v, i) => {
-              const Icon = [Boxes, Gamepad2, Network, ScanLine][i];
-              return (
-                <button
-                  key={v}
-                  className={page === v ? "active" : ""}
-                  onClick={() => {
-                    if (v === "Game content") {
-                      setCategory("All");
-                      K("All assets");
-                      Q("");
-                      P("");
-                      M(60);
-                    } else if (content && current) P(current.path);
-                    V(v);
-                  }}
-                >
-                  <Icon />
-                  {v}
-                </button>
-              );
-            },
-          )}
+          {[
+            "Library",
+            "Game content",
+            "World explorer",
+            "Dependencies",
+            "Scan report",
+          ].map((v, i) => {
+            const Icon = [Boxes, Gamepad2, MapPin, Network, ScanLine][i];
+            return (
+              <button
+                key={v}
+                className={page === v ? "active" : ""}
+                onClick={() => {
+                  if (v === "Game content") {
+                    setCategory("All");
+                    K("All assets");
+                    Q("");
+                    P("");
+                    M(60);
+                  } else if (content && current) P(current.path);
+                  V(v);
+                }}
+              >
+                <Icon />
+                {v}
+              </button>
+            );
+          })}
           <hr />
           <label>Asset types</label>
           {["All assets", ...kinds].map((k) => {
@@ -301,7 +308,18 @@ function App() {
                   : null}
             </small>
           </h1>
-          {page === "Scan report" ? (
+          {page === "World explorer" && index ? (
+            <WorldView
+              path={location}
+              setPath={setLocation}
+              assets={index.assets}
+              Preview={Preview}
+              open={(p) => {
+                follow(p);
+                V("Dependencies");
+              }}
+            />
+          ) : page === "Scan report" ? (
             <>
               <p>
                 {all.length} assets · {warnings.length} scan warnings
@@ -441,7 +459,7 @@ function App() {
             </>
           )}
         </main>
-        {current && page !== "Scan report" && (
+        {current && page !== "World explorer" && page !== "Scan report" && (
           <aside key={current.path}>
             <h3>
               <PanelRight />

@@ -285,8 +285,11 @@ export const demo: Folder = {
       if (name === "Ash Knight")
         asset("Materials/Player.mat", "m_Texture: " + texture);
     }
-    asset("Scenes/Forest.unity", refs.slice(0, 7).join("\n"));
-    asset("Scenes/Keep.unity", [refs[0], ...refs.slice(7)].join("\n"));
+    const keep = asset(
+      "Scenes/Keep.unity",
+      [refs[0], ...refs.slice(7)].join("\n"),
+    );
+    asset("Scenes/Forest.unity", [...refs.slice(0, 7), keep].join("\n"));
     return files;
   },
 };

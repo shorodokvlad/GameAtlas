@@ -10,7 +10,7 @@ test("inspect art and follow a prefab to a scene", async ({ page }) => {
   await expect(page.locator(".card")).toHaveCount(1);
   await page.getByText("View dependencies").click();
   const edges = page.locator(".react-flow__edge-path");
-  await expect(edges).toHaveCount(4);
+  await expect(edges).toHaveCount(5);
   await expect(edges.first()).toBeVisible();
   await page.getByRole("button", { name: "Direct", exact: true }).click();
   await expect(edges).toHaveCount(2);
