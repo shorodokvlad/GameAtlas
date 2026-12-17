@@ -1,0 +1,59 @@
+import { chromium } from "@playwright/test";
+import { preview } from "vite";
+const server = await preview({
+  preview: { host: "127.0.0.1", port: 4397, strictPort: true },
+});
+try {
+  const browser = await chromium.launch({ channel: process.env.CHROME });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 1440, height: 940 },
+      reducedMotion: "reduce",
+    });
+    for (const [view, file] of Object.entries({
+      Library: "preview",
+      "Game content": "content",
+      Dependencies: "dependencies",
+      "World explorer": "world",
+      "Development history": "history",
+      "Project health": "health",
+      "Design document": "design",
+    })) {
+      await page.goto("http://127.0.0.1:4397/", { waitUntil: "networkidle" });
+      await page.locator("aside img").waitFor();
+      if (view !== "Library")
+        await page
+          .locator("nav")
+          .getByRole("button", { name: view, exact: true })
+          .click();
+      if (file === "health")
+        await page.getByText("Characters & enemies", { exact: true }).click();
+      if (file === "design") {
+        await page.locator(".chapters").getByText("Ash Knight").click();
+        await page
+          .getByLabel("Implementation status")
+          .selectOption("Implemented");
+        await page
+          .getByLabel("Description", { exact: true })
+          .fill("A wandering knight who guards the forest road and the Keep.");
+        await page
+          .getByLabel("Development notes", { exact: true })
+          .fill("Review the shield animation.");
+      }
+      if (["dependencies", "world"].includes(file))
+        await page.locator(".react-flow__edge-path").first().waitFor();
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        await Promise.all([...document.images].map((img) => img.decode()));
+      });
+      await page.screenshot({
+        path: "docs/" + file + ".png",
+        animations: "disabled",
+      });
+    }
+  } finally {
+    await browser.close();
+  }
+} finally {
+  await server.close();
+}
