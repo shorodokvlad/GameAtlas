@@ -259,6 +259,10 @@ async fn save_design(text: String, gameplay: Option<bool>) -> Result<bool> {
 }
 mod editor;
 #[tauri::command]
+async fn playtest(lib: State<'_, Library>, root: PathBuf) -> Result<serde_json::Value> {
+    editor::playtest(&lib, &root)
+}
+#[tauri::command]
 async fn editor_poll(
     lib: State<'_, Library>,
     root: PathBuf,
@@ -293,6 +297,7 @@ fn main() {
             tree,
             historical,
             save_design,
+            playtest,
             editor_poll,
             editor_select
         ])

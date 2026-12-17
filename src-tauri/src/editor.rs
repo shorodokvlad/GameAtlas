@@ -41,6 +41,15 @@ fn read(dir: &Path, file: &str, max: u64) -> Result<Value> {
     }
     serde_json::from_slice(&fs::read(path).map_err(err)?).map_err(err)
 }
+pub(super) fn playtest(lib: &Library, root: &Path) -> Result<Value> {
+    let dir = directory(lib, root)?;
+    let pulse = read(&dir, "pulse.json", 65536)?;
+    let run = read(&dir, "playtest.json", 2 * 1024 * 1024)?;
+    if !pulse["session"].is_string() || run["session"] != pulse["session"] {
+        return Err("No recording in this Unity session".into());
+    }
+    Ok(run)
+}
 pub(super) fn poll(lib: &Library, root: &Path, known: &str) -> Result<Value> {
     let dir = directory(lib, root)?;
     let pulse = read(&dir, "pulse.json", 65536)?;
@@ -113,6 +122,10 @@ mod tests {
         lib.roots.lock().unwrap().push(root.clone());
         assert!(poll(&lib, &root, "").unwrap()["snapshot"].is_object());
         assert!(poll(&lib, &root, "abc/4").unwrap()["snapshot"].is_null());
+        fs::write(dir.join("playtest.json"), r#"{"session":"old"}"#).unwrap();
+        assert!(playtest(&lib, &root).is_err());
+        fs::write(dir.join("playtest.json"), r#"{"session":"abc"}"#).unwrap();
+        assert!(playtest(&lib, &root).is_ok());
         assert!(send(&lib, &root, "abc/3", "", 0).is_err());
         assert!(send(&lib, &root, "abc/4", "Assets/../secret", -1).is_err());
         assert!(send(&lib, &root, "abc/4", "", 0).is_ok());

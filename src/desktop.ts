@@ -155,3 +155,5 @@ export async function saveGameplay(text: string) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+export const pollPlaytest = (root: string) =>
+  invoke<unknown>("playtest", { root });
