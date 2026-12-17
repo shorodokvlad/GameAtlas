@@ -1,0 +1,113 @@
+.editorHelp,
+.hierarchy,
+.editorDetail {
+  background: #171c24;
+  border: 1px solid #303541;
+  padding: 20px;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.editorHelp {
+  max-width: 680px;
+  margin: 26px auto;
+  line-height: 1.9;
+  padding: 30px;
+}
+.editorHelp svg {
+  color: var(--green);
+  width: 34px;
+  height: 34px;
+}
+.editorHelp h2 {
+  margin-top: 7px;
+}
+.editorHelp code,
+.editorTop b {
+  color: var(--green);
+}
+.editorTop {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.editorTop button {
+  margin-left: auto;
+  color: #ffbe82;
+  border: 1px solid #393e49;
+}
+.editorGrid {
+  display: grid;
+  grid-template-columns: minmax(295px, 2fr) minmax(0, 3fr);
+  gap: 18px;
+}
+.hierarchy,
+.editorDetail {
+  max-height: calc(100dvh - 270px);
+  overflow: auto;
+}
+.hierarchy .search {
+  margin-bottom: 15px;
+}
+.hierarchy button {
+  width: 100%;
+  justify-content: start;
+  font-size: 12px;
+}
+.hierarchy button[aria-pressed="true"] {
+  color: var(--green);
+  background: #193433;
+}
+.hierarchy small,
+.hierarchy svg[aria-label] {
+  margin-left: auto;
+}
+.hierarchy svg[aria-label],
+.brokenPart summary,
+.brokenField b {
+  color: #ffac93;
+}
+.editorDetail h2 {
+  margin-top: 0;
+}
+.editorDetail summary {
+  cursor: pointer;
+  background: #242a38;
+  padding: 12px;
+  border-radius: 6px;
+  color: #c5b5ff;
+}
+.editorDetail details > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  padding: 8px;
+  gap: 10px;
+  border-bottom: 1px solid #2c323b;
+}
+.editorDetail details span {
+  white-space: normal;
+}
+.editorDetail details b {
+  font-weight: 500;
+  color: #e6edf9;
+}
+.editorDetail .brokenField b,
+.editorDetail .brokenPart summary {
+  color: #ffac93;
+}
+@media (max-width: 980px) {
+  .editorGrid {
+    grid-template-columns: 1fr;
+  }
+  .hierarchy {
+    max-height: 350px;
+  }
+  .editorDetail {
+    max-height: none;
+  }
+  main:has(.editor) {
+    max-height: none;
+  }
+}

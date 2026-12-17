@@ -94,3 +94,50 @@ export async function syncGit(root: string, old: Saved, active: () => boolean) {
   }
   return { git, log };
 }
+
+export type EditorPart = {
+  type: string;
+  missing: boolean;
+  truncated: boolean;
+  fields: { name: string; value: string; broken: boolean }[];
+};
+export type EditorNode = {
+  name: string;
+  scene: string;
+  active: boolean;
+  parent: number;
+  id: number;
+  components: EditorPart[];
+};
+export type EditorSnapshot = {
+  version: string;
+  scenes: number;
+  issues: number;
+  truncated: boolean;
+  selected: string;
+  nodes: EditorNode[];
+  scriptable?: EditorPart;
+};
+type Update = {
+  key: string;
+  pulse: { id: string; response: string };
+  snapshot: EditorSnapshot | null;
+};
+export const pollEditor = (root: string, known: string) =>
+  invoke<Update>("editor_poll", { root, known });
+export async function selectEditor(
+  root: string,
+  key: string,
+  node = -1,
+  path = "",
+) {
+  const id = await invoke<string>("editor_select", { root, key, path, node });
+  for (let i = 0; i < 12; i++) {
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    const update = await pollEditor(root, key);
+    if (update.pulse.id === id) return update.pulse.response;
+  }
+  throw Error(
+    "Unity did not confirm the selection. Check the Editor connection.",
+  );
+}

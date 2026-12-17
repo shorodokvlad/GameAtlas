@@ -1,3 +1,5 @@
+import { UnityView, AssetSelection } from "./UnityView.tsx";
+import { PanelsTopLeft } from "lucide-react";
 import { ArchitectureView } from "./ArchitectureView.tsx";
 import { Waypoints } from "lucide-react";
 import { Production } from "./Production.tsx";
@@ -367,6 +369,7 @@ function App() {
             "Production",
             "Game content",
             "Design document",
+            "Unity Editor",
             "World explorer",
             "Project graph",
             "Dependencies",
@@ -379,6 +382,7 @@ function App() {
               Columns3,
               Gamepad2,
               BookOpen,
+              PanelsTopLeft,
               MapPin,
               Waypoints,
               Network,
@@ -450,7 +454,9 @@ function App() {
                   : null}
             </small>
           </h1>
-          {page === "Project graph" && index ? (
+          {page === "Unity Editor" ? (
+            <UnityView key={folder.root} root={folder.root} />
+          ) : page === "Project graph" && index ? (
             <ArchitectureView
               assets={index.assets}
               initial={impactPath}
@@ -655,6 +661,7 @@ function App() {
           )}
         </main>
         {current &&
+          page !== "Unity Editor" &&
           page !== "Project graph" &&
           page !== "Production" &&
           page !== "Design document" &&
@@ -670,6 +677,9 @@ function App() {
               <Preview a={entries.get(current.path)?.image ?? current} />
               <h2>{nameOf(current.path)}</h2>
               <p>{current.path}</p>
+              {folder.root && (
+                <AssetSelection root={folder.root} path={current.path} />
+              )}
               <button
                 className="outline"
                 onClick={() => {

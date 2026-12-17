@@ -5,7 +5,12 @@ import { readFileSync, globSync } from "node:fs";
 
 test("project text never introduces middle dots or bullet separators", () => {
   const paths = globSync(
-    ["*", "{src,tests,scripts,docs}/**/*", "src-tauri/*", "src-tauri/src/**/*"],
+    [
+      "*",
+      "{src,tests,scripts,docs,unity}/**/*",
+      "src-tauri/*",
+      "src-tauri/src/**/*",
+    ],
     { exclude: ["node_modules/**", "src-tauri/target/**"] },
   );
   const prohibited = new RegExp(
@@ -17,7 +22,9 @@ test("project text never introduces middle dots or bullet separators", () => {
   const errors: string[] = [];
   for (const path of paths) {
     if (
-      !/\.(?:[cm]?[jt]sx?|rs|html|md|css|svg|toml|json|ya?ml|txt)$/i.test(path)
+      !/\.(?:[cm]?[jt]sx?|rs|cs|asmdef|html|md|css|svg|toml|json|ya?ml|txt)$/i.test(
+        path,
+      )
     )
       continue;
     readFileSync(path, "utf8")
