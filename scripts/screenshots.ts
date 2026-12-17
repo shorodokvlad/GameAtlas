@@ -15,6 +15,7 @@ try {
       Production: "production",
       "Project graph": "architecture",
       "Game content": "content",
+      Playtests: "playtests",
       "Gameplay analysis": "gameplay",
       Dependencies: "dependencies",
       "World explorer": "world",

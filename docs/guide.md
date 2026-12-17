@@ -178,6 +178,35 @@ Choose **Project graph** for a project-wide overview. Switch between **Gameplay*
 
 The graph reads local C# files only when script inference is enabled in this view. It matches identifier tokens to type declarations found in a single source file. It skips binary, unreadable and larger-than-2-MiB scripts. It does not execute or compile the code. Namespace collisions, generated code, reflection and conditional builds can produce missing or incorrect results. Any inferred step marks the displayed impact path as inferred. These hints stay separate from the Unity index and do not change project health findings. Check actual behavior in Unity before changing or removing an asset.
 
+## Playtests
+
+![Emberfall movement heatmap and session comparison](playtests.png)
+
+Try the two Emberfall recordings in **Playtests**. Choose a session and a baseline under **Compare with**. Change is the selected value minus the baseline. Totals cover the whole recording, so check duration when comparing runs. The movement map alone filters by scene. It fits each recording independently to its world coordinate range. Choose XY for a side view or XZ for a ground plane. Gold cells have the most samples.
+
+### Capture a local recording
+
+1. Set up the [Unity Editor bridge](#unity-editor) on Mac. Open **Playtests** in GameAtlas and keep the view open. Recording starts only when you request it.
+2. Enter Play Mode with an active object tagged Player. Choose **Tools > GameAtlas > Record playtest**. The first matching player supplies the samples.
+3. Choose the menu item again to stop. Wait for **Recording stopped** before leaving Play Mode. Use **Export session** to keep a JSON copy outside your project. Both desktop and browser support **Import session** up to 2 MiB.
+4. Record another run and choose the first as a baseline. The view retains up to 12 runs in memory for the open folder. Closing or reopening the project can discard them. Importing the same recording ID replaces its existing entry.
+
+The bridge writes the latest session beside its other local exchange files. Disable Live connection to remove them. Exported JSON includes timestamps, scene names, player identifiers, positions, FPS and counters. Treat these files as private. No data goes to a server.
+
+### Reading the results
+
+The recorder takes at most two samples per second and stops at 3,600 samples. FPS is the average over each sampling interval in the Editor. Lowest FPS is the lowest interval average. Missing players create gaps. The history shows the latest 60 changes.
+
+GameAtlas reads the first matching serialized numeric field from MonoBehaviours on the player itself. The following names are case-sensitive.
+
+| Metric | Supported fields | Interpretation |
+| --- | --- | --- |
+| Health | `currentHealth`, `health`, `hp` | Drops count as damage. A positive value crossing to zero or below counts as one death. |
+| Currency | `coins`, `gold`, `money` | Positive changes count as income and negative changes as spending. |
+| Quests | `completedQuests`, `questsCompleted` | Increases count as completions. |
+
+Changes require two consecutive readings on the same actor. N/A means insufficient evidence. Brief events, instant respawns, simultaneous rewards and purchases, and values on separate manager objects may go undetected. These estimates depend on your game's field semantics.
+
 ## Unity Editor
 
 The optional [Editor package](../unity/README.md) connects Unity 6000.7 or later to the **macOS desktop app**. The browser continues to use the file scanner. Only install this package in projects where you intend to enable the bridge. It runs in the Editor and is excluded from player builds.

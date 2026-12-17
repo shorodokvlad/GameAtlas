@@ -41,6 +41,7 @@ To explore your game, choose **Open project** and select the Unity root containi
 | What is left for the next release? | [Production](docs/guide.md#production) tracks tasks, linked assets, feature progress and milestones. |
 | How could a change affect the game? | [Project graph](docs/guide.md#project-graph) groups assets, searches relationships and traces potential impact across scenes and C# scripts. |
 | What is loaded in the Editor right now? | [Unity Editor](docs/guide.md#unity-editor) shows live scene objects, serialized fields and missing components with the optional [Unity package](unity/). |
+| What happened during a playtest? | [Playtests](docs/guide.md#playtests) compares movement, health, currency, quest counts and frame rates across local recordings. |
 | How do rewards and costs interact? | [Gameplay analysis](docs/guide.md#gameplay-analysis) traces resource changes, models spending and maps quest prerequisites. |
 | Which assets depend on this file? | [Dependencies](docs/guide.md#exploring-dependencies) shows incoming and outgoing links. |
 | Which characters, weapons and upgrades exist? | [Game content](docs/guide.md#game-content) groups assets and explains each match. |
