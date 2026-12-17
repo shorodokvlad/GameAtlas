@@ -54,12 +54,23 @@ test("desktop bridge restores the selected project, watches assets and isolates 
   await expect(page.locator(".diff h2")).toContainText("First level");
   await page.getByText("Capture snapshot").click();
   await expect(page.locator(".diff h2")).toHaveText("Snapshot 1");
+  const design = page.getByRole("button", {
+    name: "Design document",
+    exact: true,
+  });
+  const description = page.getByLabel("Description", { exact: true });
+  await design.click();
+  await description.fill("Project A only");
   await page.getByLabel("Recent projects").selectOption("/games/B");
   await expect(page.locator("nav section b")).toHaveText("B");
+  await design.click();
+  await expect(description).toHaveValue("");
   await history.click();
   await expect(page.getByText(/Capture your first snapshot/)).toBeVisible();
   await page.reload();
   await expect(page.locator("nav section b")).toHaveText("A");
+  await design.click();
+  await expect(description).toHaveValue("Project A only");
   await history.click();
   await expect(page.locator(".diff h2")).toHaveText("Snapshot 1");
 });

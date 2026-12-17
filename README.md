@@ -130,3 +130,14 @@ Open **Project health** and select a card. Click a file to explore its dependenc
 - **Progression** draws links between recognized upgrade and ability assets or prefabs. It reads inline GUID references and simple YAML lists in fields such as prerequisite, prerequisites, requiredUpgrade, requiredAbilities, requires and unlockedBy. Arrows run from a requirement to its dependent. Cycles and nodes blocked by cycles are flagged. Unlock logic in code is outside this scan.
 - **Unresolved** lists each unknown GUID and its source. Leftover file metadata can supply a candidate missing path. Packages and duplicate identifiers can also cause unresolved links. The demo has an intentional missing badge.
 - **Possibly unused** lists uniquely identified media, materials and prefabs with no indexed incoming links. It skips common special folders including Resources, Editor and StreamingAssets. Inspect runtime loading, Addressables and scan warnings before acting on any candidate. No files are removed.
+
+## Design document
+
+![Editing the Ash Knight profile in GameAtlas](docs/design.png)
+
+Open **Design document** to browse the current catalog. Write the game's premise in **Project overview**, then search for a character, enemy, item, location or system. Follow the links below a profile to inspect related entries. The source path opens the dependency graph.
+
+- Descriptions and development notes are plain text. Set implementation status manually. The progress bar counts entries marked Implemented or Verified across the whole catalog.
+- Rescans regenerate the catalog and relationships. Edits follow unique Unity GUIDs, falling back to the relative asset path for absent or duplicate GUIDs. Removed entries disappear from the document. Their notes can return if the same identifier reappears.
+- Desktop edits are stored locally in the app's webview storage by absolute project path. The demo has its own local storage. Browser-selected project edits last only for the open session. Export before reloading or switching projects.
+- **Export Markdown** includes the project overview and every current profile regardless of search or status filters. Development notes are excluded unless you tick **Include development notes**. Review relative paths and descriptions before sharing the file. The Markdown file is a readable export and cannot restore editor state.
