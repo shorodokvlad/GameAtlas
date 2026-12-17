@@ -253,6 +253,25 @@ async fn save_design(text: String) -> Result<bool> {
     fs::write(path, text).map_err(err)?;
     Ok(true)
 }
+mod editor;
+#[tauri::command]
+async fn editor_poll(
+    lib: State<'_, Library>,
+    root: PathBuf,
+    known: String,
+) -> Result<serde_json::Value> {
+    editor::poll(&lib, &root, &known)
+}
+#[tauri::command]
+async fn editor_select(
+    lib: State<'_, Library>,
+    root: PathBuf,
+    key: String,
+    path: String,
+    node: i32,
+) -> Result<String> {
+    editor::send(&lib, &root, &key, &path, node)
+}
 fn main() {
     tauri::Builder::default()
         .setup(|app| {
@@ -269,7 +288,9 @@ fn main() {
             commits,
             tree,
             historical,
-            save_design
+            save_design,
+            editor_poll,
+            editor_select
         ])
         .run(tauri::generate_context!())
         .expect("GameAtlas failed to start")
