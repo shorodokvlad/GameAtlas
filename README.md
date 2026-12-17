@@ -58,3 +58,13 @@ Open **Game content** to browse characters, enemies, weapons, items, locations, 
 The local rules in src/content.ts treat scenes as locations, then check the nearest matching folder, filename words and linked script names for prefabs. Conflicting script categories and unmatched entries remain unclassified. Rules use English naming conventions and can misclassify assets. Counts describe catalog entries, not verified in-game entities or completion status.
 
 A prefab with a direct reference to a same-named image uses that image for its preview. The catalog hides the paired image card. The library keeps both files. No Unity files are edited.
+
+## World explorer
+
+![Forest and Keep in the Emberfall scene map](docs/world.png)
+
+Choose **World explorer** and click a scene or use the scene selector. Drag to pan and scroll to zoom. Arrows represent direct serialized scene references. Shared assets do not create arrows. Layout is automatic and cannot establish geography, playable routes or runtime scene loads.
+
+**Content** groups paired artwork with prefabs and omits scripts. **All files** includes scripts and separate images. Both follow indexed dependencies through nested assets and stop at other scenes. Each file appears once, regardless of instance count. A reference does not guarantee an object spawns in the scene.
+
+Try **Forest → Enemies**, then **Keep → All files** and search for Knight.png. Open a row to inspect its dependency graph. Returning to World explorer preserves your scene selection for the current project.

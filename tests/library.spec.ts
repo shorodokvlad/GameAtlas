@@ -74,3 +74,25 @@ test("browse gameplay categories, check evidence and follow the selected prefab"
   await page.getByText("View dependencies").click();
   await expect(page.locator(".graph")).toContainText("Moss Slime.png");
 });
+test("switch locations, separate content from files and retain scene after inspecting a reference", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const world = page.getByRole("button", { name: "World explorer" });
+  await world.click();
+  await expect(page.locator(".world .react-flow__edge-path")).toHaveCount(1);
+  await page.getByRole("button", { name: "Enemies 1" }).click();
+  await expect(page.locator(".stock")).toHaveCount(1);
+  await expect(page.locator(".stock")).toContainText("Moss Slime.prefab");
+  await page.locator(".graph").getByText("Keep", { exact: true }).click();
+  await expect(page.locator(".inventory h2")).toHaveText("Keep.unity");
+  await page
+    .locator(".filters")
+    .getByText(/All files/)
+    .click();
+  await page.getByRole("searchbox").fill("Knight.png");
+  await page.locator(".stock").click();
+  await expect(page.locator("aside h2")).toHaveText("Ash Knight.png");
+  await world.click();
+  await expect(page.locator(".inventory h2")).toHaveText("Keep.unity");
+});
