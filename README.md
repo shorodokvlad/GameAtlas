@@ -118,3 +118,15 @@ Use **Capture snapshot** after the project scan completes. For a live folder, re
 - Added and removed refer to paths. Moving a file counts as a removal and an addition.
 - Reclassified indicates a change in category or scene membership without a file fingerprint change.
 - Location filters include files associated with that scene in either version. Category uses the newer classification for retained files. Counts measure changed files, not gameplay completion.
+
+## Project health
+
+![Character relationships in the Emberfall demo](docs/health.png)
+
+Open **Project health** and select a card. Click a file to explore its dependencies.
+
+- **Systems** lists likely system scripts, prefabs and data assets, with direct users and scene counts. Naming conventions drive this classification.
+- **Characters & enemies** compares classified prefabs. Choose Ash Knight in the demo to see which scenes and scripts it shares with other prefabs. Co-occurrence cannot establish combat or dialogue behavior.
+- **Progression** draws links between recognized upgrade and ability assets or prefabs. It reads inline GUID references and simple YAML lists in fields such as prerequisite, prerequisites, requiredUpgrade, requiredAbilities, requires and unlockedBy. Arrows run from a requirement to its dependent. Cycles and nodes blocked by cycles are flagged. Unlock logic in code is outside this scan.
+- **Unresolved** lists each unknown GUID and its source. Leftover file metadata can supply a candidate missing path. Packages and duplicate identifiers can also cause unresolved links. The demo has an intentional missing badge.
+- **Possibly unused** lists uniquely identified media, materials and prefabs with no indexed incoming links. It skips common special folders including Resources, Editor and StreamingAssets. Inspect runtime loading, Addressables and scan warnings before acting on any candidate. No files are removed.

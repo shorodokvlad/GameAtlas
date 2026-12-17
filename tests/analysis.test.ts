@@ -51,3 +51,10 @@ test("orphan metadata provides evidence while package links and folder metadata 
     ["Assets/B.png"],
   );
 });
+test("assets with ambiguous ownership are never unused candidates", async () => {
+  const { files, add } = fixture();
+  add("First.png", "a");
+  add("Second.png", "a");
+  const report = analyze(await scan(files));
+  assert.equal(report.unused.length, 0);
+});
