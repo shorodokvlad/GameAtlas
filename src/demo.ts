@@ -342,3 +342,26 @@ export const demo: Folder = {
     return files;
   },
 };
+
+export function demoRuns() {
+  return [0, 1].map((k) => ({
+    id: "demo-" + k,
+    started: "2026-04-0" + (3 - k) + "T14:00:00Z",
+    active: false,
+    samples: Array.from({ length: 180 }, (_, i) => ({
+      scene: "Forest",
+      actor: 1,
+      t: i + 1,
+      x: i / 6 + 2 * Math.sin(i / 9),
+      y: 4 * Math.sin(i / 19) + Math.sin(i / 4),
+      z: Math.cos(i / 11) * 6,
+      fps: 59 - 3 * k + Math.sin(i / 5) - (i % 60 < 6 ? 12 + 5 * k : 0),
+      healthKnown: true,
+      hp: 100 - Math.floor((i % (k ? 60 : 120)) / (k ? 11 : 21)) * 20,
+      coinsKnown: true,
+      coins: 40 + Math.floor(i / 17) * 10 - Math.floor(i / 43) * (15 + k * 5),
+      questsKnown: true,
+      quests: Math.floor(i / (50 + k * 15)),
+    })),
+  }));
+}
