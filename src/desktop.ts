@@ -141,3 +141,17 @@ export async function selectEditor(
     "Unity did not confirm the selection. Check the Editor connection.",
   );
 }
+export async function saveGameplay(text: string) {
+  if (desktop) {
+    await invoke("save_design", { text, gameplay: true });
+    return;
+  }
+  const url = URL.createObjectURL(
+    new Blob([text], { type: "text/markdown;charset=utf-8" }),
+  );
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "Gameplay.md";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

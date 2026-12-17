@@ -1,3 +1,5 @@
+import { GameplayView } from "./GameplayView.tsx";
+import { Workflow } from "lucide-react";
 import { UnityView, AssetSelection } from "./UnityView.tsx";
 import { PanelsTopLeft } from "lucide-react";
 import { ArchitectureView } from "./ArchitectureView.tsx";
@@ -368,6 +370,7 @@ function App() {
             "Library",
             "Production",
             "Game content",
+            "Gameplay analysis",
             "Design document",
             "Unity Editor",
             "World explorer",
@@ -381,6 +384,7 @@ function App() {
               Boxes,
               Columns3,
               Gamepad2,
+              Workflow,
               BookOpen,
               PanelsTopLeft,
               MapPin,
@@ -454,7 +458,16 @@ function App() {
                   : null}
             </small>
           </h1>
-          {page === "Unity Editor" ? (
+          {page === "Gameplay analysis" && index ? (
+            <GameplayView
+              assets={index.assets}
+              project={folder.name}
+              open={(p) => {
+                follow(p);
+                V("Library");
+              }}
+            />
+          ) : page === "Unity Editor" ? (
             <UnityView key={folder.root} root={folder.root} />
           ) : page === "Project graph" && index ? (
             <ArchitectureView
@@ -661,6 +674,7 @@ function App() {
           )}
         </main>
         {current &&
+          page !== "Gameplay analysis" &&
           page !== "Unity Editor" &&
           page !== "Project graph" &&
           page !== "Production" &&

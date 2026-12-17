@@ -236,11 +236,15 @@ async fn historical(
     )?))
 }
 #[tauri::command]
-async fn save_design(text: String) -> Result<bool> {
+async fn save_design(text: String, gameplay: Option<bool>) -> Result<bool> {
     let Some(file) = rfd::AsyncFileDialog::new()
-        .set_title("Export design document")
+        .set_title("Export Markdown")
         .add_filter("Markdown", &["md"])
-        .set_file_name("Game-design.md")
+        .set_file_name(if gameplay.unwrap_or(false) {
+            "Gameplay.md"
+        } else {
+            "Game-design.md"
+        })
         .save_file()
         .await
     else {

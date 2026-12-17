@@ -3,7 +3,9 @@ test("inspect health evidence and open dependencies", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Project health" }).click();
   const tabs = page.locator(".healthTabs");
-  await expect(page.locator(".finding")).toContainText("InventoryManager.cs");
+  await expect(
+    page.locator(".finding").filter({ hasText: "InventoryManager.cs" }),
+  ).toHaveCount(1);
   await tabs.getByText("Characters & enemies").click();
   await expect(page.getByLabel("Character or enemy")).toHaveValue(
     "Assets/Prefabs/Ash Knight.prefab",

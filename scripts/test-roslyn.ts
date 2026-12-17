@@ -1,3 +1,5 @@
+import { scan } from "../src/indexer.ts";
+import { inspectGameplay, withReport } from "../src/gameplay.ts";
 import {
   mkdtempSync,
   mkdirSync,
@@ -20,7 +22,20 @@ try {
     encoding: "utf8",
   });
   const report = output.trim().split("Import in Gameplay analysis: ").pop()!;
-  const { facts } = JSON.parse(readFileSync(report, "utf8"));
+  const wallet = readFileSync(join(dir, "Assets", "Wallet.cs"), "utf8");
+  const { assets } = await scan([
+    {
+      path: "Assets/Wallet.cs",
+      size: wallet.length,
+      modified: 0,
+      read: async () => new Blob([wallet]),
+    },
+  ]);
+  const facts = withReport(
+    await inspectGameplay(assets),
+    readFileSync(report, "utf8"),
+  );
+  assert.ok(facts.every((f) => f.source === "Roslyn"));
   assert.deepEqual(
     facts
       .filter((f: { name: string }) => f.name === "coins")

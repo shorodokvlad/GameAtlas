@@ -11,8 +11,11 @@ test("browse clusters, inspect a script dependency and turn off inferred paths",
   if (process.env.ARCH_PREVIEW)
     await page.screenshot({ path: process.env.ARCH_PREVIEW });
   await page.locator(".graph").getByText("Systems", { exact: true }).click();
-  await expect(panel.locator(".archRow")).toHaveCount(1);
-  await panel.locator(".archRow").click();
+  await expect(panel.locator(".archRow")).toHaveCount(3);
+  await panel
+    .locator(".archRow")
+    .filter({ hasText: "InventoryManager.cs" })
+    .click();
   await expect(panel).toContainText("Inferred (InventoryManager)");
   await expect(panel).toContainText("Ember Chest.prefab");
   await page.getByLabel("Infer C# links").uncheck();
