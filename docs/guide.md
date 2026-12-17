@@ -1,0 +1,129 @@
+# GameAtlas user guide
+
+[Back to GameAtlas](../README.md)
+
+## macOS desktop app
+
+Build on macOS with Rust, Xcode Command Line Tools, Node.js 22.18+ and npm installed.
+
+```sh
+npm ci
+npm run desktop
+open src-tauri/target/release/bundle/macos/GameAtlas.app
+```
+
+The app embeds the frontend and runs without a development server. This build is for local use. It has no Developer ID signature or Apple notarization.
+
+Select a trusted Unity project root with **Open project**. The app remembers your recent folders and opens the last selection on launch. Choose another project from the header. If a folder moves, select its new location. The watcher monitors Assets, coalescing changes about every 700 ms. The periodic refresh remains a fallback. Symlinks are skipped.
+
+Under **Development history**, use **Snapshots** for manual captures or **Git commits** for the most recent 20 first-parent commits affecting Assets. The app checks local history every 20 seconds using /usr/bin/git. It does not fetch, switch branches, stage or commit changes. The initial scan may take time on large projects. Projects without Git can still use snapshots.
+
+Recent paths, snapshot metadata and cached Git history are stored per user under `~/Library/Application Support/dev.gameatlas.desktop/`. Project history is keyed by absolute folder path. Treat this local data as private. Imported timelines remain temporary.
+
+Run `cargo test --release --manifest-path src-tauri/Cargo.toml` to test the native watcher, path restrictions, reopening and Git access.
+
+## Run in a browser
+
+Use Node.js 22.18+ and npm. From the repository root run
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the loopback address printed by Vite. Try the built-in Emberfall sample by choosing **Ash Knight.png → View dependencies → Ash Knight.prefab → Forest.unity**. The sample is synthetic and generated in memory.
+
+Choose **Open project** and select the Unity root containing Assets and ProjectSettings. Search by relative path, filter by type, and select any card for its direct references. The number beside each filename counts directly referencing assets. Scan report lists warnings and unresolved identifiers.
+
+## Privacy and refresh
+
+In browser mode, project data stays in memory. GameAtlas reads files without editing them or uploading project contents. Reloading returns to the demo. No Unity plugin or account is required.
+
+Browsers with the directory picker API check for changes every 15 seconds while the tab is visible. This enumerates files again and reuses parsed references by size and modification time. Use Refresh to force a fresh scan. On browsers with only folder input support, Refresh asks you to select the folder again.
+
+## Scope
+
+- The index covers non-hidden files under Assets and reads ProjectSettings/ProjectVersion.txt for the Unity version.
+- Links come from GUIDs in Unity metadata and supported serialized text formats. Binary data, files over 8 MiB for reference parsing, runtime loads and code-generated relationships can leave gaps. An unresolved reference may point into a package. A zero count does not prove an asset is safe to delete.
+- Common browser image formats have previews. Other assets use type icons. Dependencies shows one or two levels of references.
+
+## Exploring dependencies
+
+![Emberfall scene and prefab references](dependencies.png)
+
+Open **Dependencies** from the inspector. Arrows point from the asset holding a reference to the asset it uses. Click a node to select it and rebuild the view around it. Drag the background to pan, scroll to zoom, or use the fit button to recenter.
+
+**Direct** shows immediate links. **2 levels** also follows users of users and dependencies of dependencies. Shared assets appear once, with all indexed links between visible nodes. The graph limits each column to 12 assets and flags partial views. Use the inspector for every direct link.
+
+## Game content
+
+![Gameplay categories and evidence in the inspector](content.png)
+
+Open **Game content** to browse characters, enemies, weapons, items, locations, abilities, upgrades and systems. Select a category, search within it and check the inspector for the reason behind a suggestion. Use **View dependencies** to inspect the underlying Unity references.
+
+The local rules in [src/content.ts](../src/content.ts) treat scenes as locations, then check the nearest matching folder, filename words and linked script names for prefabs. Conflicting script categories and unmatched entries remain unclassified. Rules use English naming conventions and can misclassify assets. Counts describe catalog entries, not verified in-game entities or completion status.
+
+A prefab with a direct reference to a same-named image uses that image for its preview. The catalog hides the paired image card. The library keeps both files. No Unity files are edited.
+
+## World explorer
+
+![Forest and Keep in the Emberfall scene map](world.png)
+
+Choose **World explorer** and click a scene or use the scene selector. Drag to pan and scroll to zoom. Arrows represent direct serialized scene references. Shared assets do not create arrows. Layout is automatic and cannot establish geography, playable routes or runtime scene loads.
+
+**Content** groups paired artwork with prefabs and omits scripts. **All files** includes scripts and separate images. Both follow indexed dependencies through nested assets and stop at other scenes. Each file appears once, regardless of instance count. A reference does not guarantee an object spawns in the scene.
+
+Try **Forest → Enemies**, then **Keep → All files** and search for Knight.png. Open a row to inspect its dependency graph. Returning to World explorer preserves your scene selection for the current project.
+
+## Development history
+
+![Emberfall development timeline](history.png)
+
+Open **Development history** to explore three synthetic Emberfall revisions. Select a timeline entry and choose an older baseline under **Compare against**. Filter by category, scene or change type. Click a change type again to clear it.
+
+### Committed changes
+
+Run this command from GameAtlas with a trusted Unity project path and a recent Git installation supporting --no-lazy-fetch.
+
+```sh
+npm run history -- "/path/to/Unity project"
+```
+
+Choose **Import history** and select the printed .gameatlas.json file. The command reads the last 20 first-parent commits affecting Assets on the current branch. It reads local Git trees and blobs without checking out another revision. Large projects can take time to scan. Rerun the command to include new commits.
+
+Exports contain commit subjects, identifiers, timestamps, asset paths, categories, file fingerprints and scene membership. Keep them private if those details are sensitive. Generated exports are ignored by Git. They contain metadata only and cannot restore project files.
+
+### Local changes
+
+Use **Capture snapshot** after the project scan completes. For a live folder, refresh before capturing if changes are recent. Manual snapshots compare file sizes, modification times, GUIDs and indexed references. Touching a file can register a change and edits preserving all these signals can be missed. Git comparisons use blob IDs for each asset and its metadata.
+
+**Export** saves the current timeline. In browser mode, export before reloading or switching projects. Imported timelines are read-only and separate from the current session. **Return to project** restores the session timeline.
+
+### Reading comparisons
+
+- Added and removed refer to paths. Moving a file counts as a removal and an addition.
+- Reclassified indicates a change in category or scene membership without a file fingerprint change.
+- Location filters include files associated with that scene in either version. Category uses the newer classification for retained files. Counts measure changed files, not gameplay completion.
+
+## Project health
+
+![Character relationships in the Emberfall demo](health.png)
+
+Open **Project health** and select a card. Click a file to explore its dependencies.
+
+- **Systems** lists likely system scripts, prefabs and data assets, with direct users and scene counts. Naming conventions drive this classification.
+- **Characters & enemies** compares classified prefabs. Choose Ash Knight in the demo to see which scenes and scripts it shares with other prefabs. Co-occurrence cannot establish combat or dialogue behavior.
+- **Progression** draws links between recognized upgrade and ability assets or prefabs. It reads inline GUID references and simple YAML lists in fields such as prerequisite, prerequisites, requiredUpgrade, requiredAbilities, requires and unlockedBy. Arrows run from a requirement to its dependent. Cycles and nodes blocked by cycles are flagged. Unlock logic in code is outside this scan.
+- **Unresolved** lists each unknown GUID and its source. Leftover file metadata can supply a candidate missing path. Packages and duplicate identifiers can also cause unresolved links. The demo has an intentional missing badge.
+- **Possibly unused** lists uniquely identified media, materials and prefabs with no indexed incoming links. It skips common special folders including Resources, Editor and StreamingAssets. Inspect runtime loading, Addressables and scan warnings before acting on any candidate. No files are removed.
+
+## Design document
+
+![Editing the Ash Knight profile in GameAtlas](design.png)
+
+Open **Design document** to browse the current catalog. Write the game's premise in **Project overview**, then search for a character, enemy, item, location or system. Follow the links below a profile to inspect related entries. The source path opens the dependency graph.
+
+- Descriptions and development notes are plain text. Set implementation status manually. The progress bar counts entries marked Implemented or Verified across the whole catalog.
+- Rescans regenerate the catalog and relationships. Edits follow unique Unity GUIDs, falling back to the relative asset path for absent or duplicate GUIDs. Removed entries disappear from the document. Their notes can return if the same identifier reappears.
+- Desktop edits are stored locally in the app's webview storage by absolute project path. The demo has its own local storage. Browser-selected project edits last only for the open session. Export before reloading or switching projects.
+- **Export Markdown** includes the project overview and every current profile regardless of search or status filters. Development notes are excluded unless you tick **Include development notes**. Review relative paths and descriptions before sharing the file. The Markdown file is a readable export and cannot restore editor state.
