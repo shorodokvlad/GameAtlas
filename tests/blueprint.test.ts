@@ -31,3 +31,18 @@ test("progression starts at the planned value and compares only unique field evi
   assert.match(compareTarget(c, path, [...facts, ...facts]), /Ambiguous/);
   assert.equal(compareTarget(c, undefined, facts), "Missing asset");
 });
+test("recipe amounts must be finite and nonnegative while dialogue may loop", () => {
+  const b = example(new Map());
+  const recipe = b.wires.at(-1)!;
+  for (const invalid of ["", "-2", "NaN", "1e999"]) {
+    recipe.label = invalid;
+    assert.throws(() => parseBlueprint(JSON.stringify(b)), /quantity/);
+  }
+  recipe.label = "1";
+  const choice = b.wires.find(
+    (w) => b.cards.find((c) => c.id === w.from)?.board === "Dialogue",
+  )!;
+  assert.doesNotThrow(() =>
+    connect(b, { from: choice.to, to: choice.from, label: "Return" }),
+  );
+});

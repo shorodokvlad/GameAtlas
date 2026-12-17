@@ -45,6 +45,14 @@ export function connect(b: Blueprint, w: Wire) {
     z = b.cards.find((c) => c.id === w.to);
   if (!a || !z || a.board !== z.board || a === z)
     throw Error("Choose two different nodes on one board.");
+  if (
+    a.board === "Crafting" &&
+    (!w.label.trim() ||
+      !Number.isFinite(+w.label) ||
+      +w.label < 0 ||
+      +w.label > 1e9)
+  )
+    throw Error("Invalid ingredient quantity.");
   if (b.wires.some((e) => e.from === w.from && e.to === w.to))
     throw Error("These nodes are already connected.");
   if (b.wires.length >= 400) throw Error("Limit of 400 connections reached.");

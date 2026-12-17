@@ -1,3 +1,5 @@
+import { Blueprints } from "./Blueprints.tsx";
+import { Spline } from "lucide-react";
 import { Playtests } from "./Playtests.tsx";
 import { Timer } from "lucide-react";
 import { GameplayView } from "./GameplayView.tsx";
@@ -374,6 +376,7 @@ function App() {
             "Game content",
             "Gameplay analysis",
             "Playtests",
+            "Blueprints",
             "Design document",
             "Unity Editor",
             "World explorer",
@@ -389,6 +392,7 @@ function App() {
               Gamepad2,
               Workflow,
               Timer,
+              Spline,
               BookOpen,
               PanelsTopLeft,
               MapPin,
@@ -491,6 +495,16 @@ function App() {
               index={index}
               Preview={Preview}
               initial={initialTask}
+              open={(p) => {
+                follow(p);
+                V("Library");
+              }}
+            />
+          ) : page === "Blueprints" && index ? (
+            <Blueprints
+              key={folder.root ?? folder.name}
+              folder={folder}
+              assets={index.assets}
               open={(p) => {
                 follow(p);
                 V("Library");
@@ -685,6 +699,7 @@ function App() {
           page !== "Unity Editor" &&
           page !== "Project graph" &&
           page !== "Production" &&
+          page !== "Blueprints" &&
           page !== "Design document" &&
           page !== "Project health" &&
           page !== "Development history" &&
