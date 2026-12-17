@@ -1,7 +1,18 @@
 import { Graph } from "./NetworkView.tsx";
-import { useEffect, useState, useRef } from "react";
+import { catalog, groups } from "./content.ts";
+import { useMemo, useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
+  Gamepad2,
+  Users,
+  Skull,
+  Swords,
+  Package,
+  MapPin,
+  Zap,
+  ChevronsUp,
+  Settings,
+  CircleHelp,
   Layers,
   Boxes,
   Image,
@@ -81,6 +92,15 @@ function App() {
     [error, E] = useState(""),
     [limit, M] = useState(60),
     [busy, B] = useState(false);
+  const [category, setCategory] = useState("All");
+  const content = page === "Game content";
+  const entries = useMemo(
+    () =>
+      content && index
+        ? catalog(index.assets)
+        : new Map<string, { group: string; reason: string; image?: Asset }>(),
+    [content, index],
+  );
   const lock = useRef(false);
   async function load(open = false, auto = false) {
     if (lock.current) return;
@@ -142,13 +162,26 @@ function App() {
     P("");
   }
   const all = Array.from(index?.assets.values() ?? []);
+  const counts = new Map<string, number>();
+  for (const item of entries.values())
+    counts.set(item.group, (counts.get(item.group) ?? 0) + 1);
   const shown = all.filter(
     (a) =>
-      (kind === "All assets" || a.kind === kind) &&
+      (content
+        ? entries.has(a.path) &&
+          (category === "All" || entries.get(a.path)?.group === category)
+        : kind === "All assets" || a.kind === kind) &&
       a.path.toLowerCase().includes(query.toLowerCase()),
   );
+  if (content)
+    shown.sort(
+      (a, b) =>
+        Number(!!entries.get(b.path)?.image) -
+        Number(!!entries.get(a.path)?.image),
+    );
   const current = shown.find((a) => a.path === path) ?? shown[0];
   function follow(p: string) {
+    if (content) V("Library");
     K("All assets");
     Q("");
     P(p);
@@ -202,19 +235,30 @@ function App() {
             {folder === demo && <em>DEMO</em>}
           </section>
           <label>Workspace</label>
-          {["Library", "Dependencies", "Scan report"].map((v, i) => {
-            const Icon = [Boxes, Network, ScanLine][i];
-            return (
-              <button
-                key={v}
-                className={page === v ? "active" : ""}
-                onClick={() => V(v)}
-              >
-                <Icon />
-                {v}
-              </button>
-            );
-          })}
+          {["Library", "Game content", "Dependencies", "Scan report"].map(
+            (v, i) => {
+              const Icon = [Boxes, Gamepad2, Network, ScanLine][i];
+              return (
+                <button
+                  key={v}
+                  className={page === v ? "active" : ""}
+                  onClick={() => {
+                    if (v === "Game content") {
+                      setCategory("All");
+                      K("All assets");
+                      Q("");
+                      P("");
+                      M(60);
+                    } else if (content && current) P(current.path);
+                    V(v);
+                  }}
+                >
+                  <Icon />
+                  {v}
+                </button>
+              );
+            },
+          )}
           <hr />
           <label>Asset types</label>
           {["All assets", ...kinds].map((k) => {
@@ -250,7 +294,7 @@ function App() {
           <h1>
             {page === "Library" ? "Asset library" : page}{" "}
             <small>
-              {page === "Library"
+              {page === "Library" || content
                 ? shown.length
                 : page === "Scan report"
                   ? warnings.length
@@ -280,6 +324,42 @@ function App() {
             </>
           ) : (
             <>
+              {content && (
+                <div className="categories">
+                  {["All", ...groups].map((group, i) => {
+                    const Icon = [
+                      Layers,
+                      Users,
+                      Skull,
+                      Swords,
+                      Package,
+                      MapPin,
+                      Zap,
+                      ChevronsUp,
+                      Settings,
+                      CircleHelp,
+                    ][i];
+                    return (
+                      <button
+                        key={group}
+                        aria-pressed={category === group}
+                        onClick={() => {
+                          setCategory(group);
+                          Q("");
+                          P("");
+                          M(60);
+                        }}
+                      >
+                        <Icon />
+                        {group}
+                        <small>
+                          {i ? (counts.get(group) ?? 0) : entries.size}
+                        </small>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
               <div className="tools">
                 <div className="search">
                   <Search />
@@ -294,7 +374,7 @@ function App() {
                     }}
                   />
                 </div>
-                {page === "Library" && (
+                {(page === "Library" || content) && (
                   <div className="toggle">
                     <button
                       title="Grid"
@@ -333,9 +413,18 @@ function App() {
                         className="card"
                         onClick={() => P(a.path)}
                       >
-                        <Preview a={a} />
+                        <Preview a={entries.get(a.path)?.image ?? a} />
+                        {content && (
+                          <small className="tag">
+                            {entries.get(a.path)?.group}
+                          </small>
+                        )}
                         <div className="caption">
-                          <span>{nameOf(a.path)}</span>
+                          <span>
+                            {content
+                              ? nameOf(a.path).replace(/\.[^.]+$/, "")
+                              : nameOf(a.path)}
+                          </span>
                           <small title="Used by">
                             <Network />
                             {a.usedBy.length}
@@ -358,9 +447,18 @@ function App() {
               <PanelRight />
               Inspector
             </h3>
-            <Preview a={current} />
+            <Preview a={entries.get(current.path)?.image ?? current} />
             <h2>{nameOf(current.path)}</h2>
             <p>{current.path}</p>
+            {content && (
+              <div className="evidence">
+                <b>{entries.get(current.path)?.group}</b>
+                <p>{entries.get(current.path)?.reason}</p>
+                {entries.get(current.path)?.image && (
+                  <small>Preview from linked sprite</small>
+                )}
+              </div>
+            )}
             <hr />
             <div className="meta">
               Type <b>{current.kind}</b>
@@ -383,7 +481,7 @@ function App() {
             {links(current.usedBy)}
             <label>References · {current.uses.length}</label>
             {links(current.uses)}
-            {page === "Library" && (
+            {(page === "Library" || content) && (
               <button
                 className="outline"
                 onClick={() => {

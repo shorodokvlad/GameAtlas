@@ -260,6 +260,9 @@ export const demo: Folder = {
       return "{fileID: 1, guid: " + guid + ", type: 3}";
     }
     add("ProjectSettings/ProjectVersion.txt", "m_EditorVersion: 6000.0");
+    asset("Gameplay/Abilities/DoubleJump.asset", "m_Name: Double Jump");
+    asset("Upgrades/ExtraHeart.asset", "m_Name: Extra Heart");
+    asset("Scripts/InventoryManager.cs", "public class InventoryManager {}");
     const refs: string[] = [];
     const script = asset("Scripts/Actor.cs", "public class Actor {}");
     const loot = asset("Scripts/Pickup.cs", "public class Pickup {}");
@@ -274,7 +277,9 @@ export const demo: Folder = {
       refs.push(
         asset(
           "Prefabs/" + name + ".prefab",
-          "%YAML 1.1\nm_Sprite: " + texture + "\nm_Script: " + code,
+          "%YAML 1.1\nm_Sprite: " +
+            texture +
+            (/Campfire|Pine Tree/.test(name) ? "" : "\nm_Script: " + code),
         ),
       );
       if (name === "Ash Knight")

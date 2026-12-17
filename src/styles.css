@@ -53,7 +53,7 @@ button[aria-pressed="true"] {
 button:disabled {
   opacity: 0.55;
 }
-svg:not(.react-flow svg) {
+svg:where(:not(.react-flow svg)) {
   width: 17px;
   height: 17px;
   flex: none;
@@ -446,4 +446,64 @@ aside label {
   .preview {
     height: 124px;
   }
+}
+.categories {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(122px, 1fr));
+  gap: 7px;
+  margin-bottom: 20px;
+}
+.categories button {
+  font-size: 12px;
+  gap: 6px;
+  justify-content: flex-start;
+  background: #191d25;
+  border: 1px solid #303542;
+}
+.categories button:hover {
+  border-color: #697586;
+}
+.categories button[aria-pressed="true"] {
+  color: var(--green);
+  background: #193433;
+  border-color: #427f72;
+}
+.categories small {
+  margin-left: auto;
+}
+.categories svg {
+  color: #ab9af4;
+  width: 15px;
+}
+.categories button:nth-child(3n) svg {
+  color: #ffa98e;
+}
+.categories button:nth-child(3n + 1) svg {
+  color: var(--green);
+}
+.tag {
+  padding: 10px 14px 0;
+  color: #a8b7cc;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.tag + .caption {
+  padding-top: 6px;
+}
+.rows .tag {
+  display: none;
+}
+.rows .tag + .caption {
+  padding-top: 13px;
+}
+.evidence {
+  padding: 12px;
+  background: #1b3030;
+  border-radius: 8px;
+  color: var(--green);
+}
+.evidence p {
+  margin: 4px 0;
+  color: #c7d8d6;
 }
