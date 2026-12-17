@@ -15,6 +15,7 @@ try {
       Production: "production",
       "Project graph": "architecture",
       "Game content": "content",
+      Blueprints: "blueprints",
       Playtests: "playtests",
       "Gameplay analysis": "gameplay",
       Dependencies: "dependencies",
@@ -30,6 +31,8 @@ try {
           .locator("nav")
           .getByRole("button", { name: view, exact: true })
           .click();
+      if (file === "blueprints")
+        await page.locator(".react-flow__edge-path").first().waitFor();
       if (file === "gameplay") {
         await page.getByText("Resource flows", { exact: true }).click();
         await page

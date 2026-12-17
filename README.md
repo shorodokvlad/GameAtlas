@@ -48,6 +48,7 @@ To explore your game, choose **Open project** and select the Unity root containi
 | What does each scene reference? | [World explorer](docs/guide.md#world-explorer) maps scenes and their inventories. |
 | What changed since the last milestone? | [Development history](docs/guide.md#development-history) compares Git revisions or snapshots by scene and category. |
 | Which files need review? | [Project health](docs/guide.md#project-health) highlights unresolved references, possible unused assets and circular prerequisites. |
+| How do planned skills, quests and rewards compare with Unity? | [Blueprints](docs/guide.md#blueprints) lets you draw branches, price recipes and tune progression curves. |
 | What have we designed and implemented? | [Design document](docs/guide.md#design-document) combines generated profiles with your descriptions, notes and statuses. |
 
 | Dependency graph | World explorer |
@@ -66,6 +67,7 @@ To explore your game, choose **Open project** and select the Unity root containi
 | Project access | Choose a folder per session | Recent projects and automatic reopening |
 | Refresh | Every 15 seconds with directory access, otherwise reselect the folder | Native file watcher with periodic refresh |
 | Git history | [Import a local export](docs/guide.md#committed-changes) | Automatic checks every 20 seconds |
+| Blueprints | Export and import a blueprint file | Saved locally per project |
 | Production plans | Export and import a plan file | Saved locally per project |
 | Snapshots and project notes | Export before switching or reloading | Saved locally per project |
 

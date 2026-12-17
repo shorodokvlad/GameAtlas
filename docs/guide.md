@@ -140,6 +140,30 @@ Open **Project health** and select a card. Click a file to explore its dependenc
 - **Unresolved** lists each unknown GUID and its source. Leftover file metadata can supply a candidate missing path. Packages and duplicate identifiers can also cause unresolved links. The demo has an intentional missing badge.
 - **Possibly unused** lists uniquely identified media, materials and prefabs with no indexed incoming links. It skips common special folders including Resources, Editor and StreamingAssets. Inspect runtime loading, Addressables and scan warnings before acting on any candidate. No files are removed.
 
+## Blueprints
+
+![Emberfall skill prerequisites and inspector](blueprints.png)
+
+Open **Blueprints** in the Emberfall demo. On **Skills**, select Double jump. Its outgoing connection to Extra heart matches a serialized prerequisite. Use **Add node** to create another skill. Drag to arrange it, then draw from the right handle of the prerequisite to the left handle of the new skill. You can also use **Selected node** and **Connect to** in the inspector. Disconnect an outgoing link there. Removing a node removes its connections. Undo restores up to 30 individual changes while the view stays open.
+
+| Board | Try it |
+| --- | --- |
+| Skills | Set point costs and check the total for all skills. A prerequisite cannot point back to itself through other skills. |
+| Quests | Write conditions on outgoing branches. In Find the key, change Reward from 20 to 15 to match the demo asset. |
+| Dialogue | Give each line a speaker and text. Label outgoing branches with player choices. A reply can lead back to an earlier line. |
+| Crafting | Connect each ingredient to its product. Set the quantity on the outgoing connection and the unit price on each node. Select the product to see its price minus the cost of direct ingredients. The demo sword costs 70 to make and sells for 90. |
+| Progression | Add a curve for each character stat. Set the level-one value, growth and exponent. Drag Preview level to inspect levels 1 through 50. With base 100, growth 5 and exponent 1, level 11 gives 150. |
+
+### Checking implementation
+
+Select a Unity asset on a node. Use **Compare field** to check a planned number against a detected numeric field. Progression compares the base value only. GameAtlas uses its local [gameplay scan](#gameplay-analysis) and shows the evidence type and line. Multiple matches are marked ambiguous. Skills and quests also check the direction of recognized links between the two selected assets. Missing evidence can mean the scanner cannot read the implementation. A match does not verify runtime behavior, dialogue text or branch conditions.
+
+### Keeping your work
+
+Blueprints leave Unity assets unchanged. The Mac app saves edits in local webview storage keyed by project path. The demo saves separately. Browser projects keep edits only for the open folder session. Use **Export blueprint** before closing or switching projects. The JSON includes all five boards, notes, text, layout and asset identifiers. Unique Unity GUIDs follow renames. Assets without a unique GUID use their path.
+
+**Import blueprint** checks the file and asks before replacing all boards. The limits are 5 MiB, 150 nodes and 400 connections across the workspace. Keep a backup before clearing app data or moving a project.
+
 ## Design document
 
 ![Editing the Ash Knight profile in GameAtlas](design.png)
