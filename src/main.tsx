@@ -1,3 +1,5 @@
+import { Playtests } from "./Playtests.tsx";
+import { Timer } from "lucide-react";
 import { GameplayView } from "./GameplayView.tsx";
 import { Workflow } from "lucide-react";
 import { UnityView, AssetSelection } from "./UnityView.tsx";
@@ -371,6 +373,7 @@ function App() {
             "Production",
             "Game content",
             "Gameplay analysis",
+            "Playtests",
             "Design document",
             "Unity Editor",
             "World explorer",
@@ -385,6 +388,7 @@ function App() {
               Columns3,
               Gamepad2,
               Workflow,
+              Timer,
               BookOpen,
               PanelsTopLeft,
               MapPin,
@@ -467,6 +471,8 @@ function App() {
                 V("Library");
               }}
             />
+          ) : page === "Playtests" ? (
+            <Playtests key={folder.root ?? folder.name} folder={folder} />
           ) : page === "Unity Editor" ? (
             <UnityView key={folder.root} root={folder.root} />
           ) : page === "Project graph" && index ? (
@@ -674,6 +680,7 @@ function App() {
           )}
         </main>
         {current &&
+          page !== "Playtests" &&
           page !== "Gameplay analysis" &&
           page !== "Unity Editor" &&
           page !== "Project graph" &&

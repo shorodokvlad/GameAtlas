@@ -237,22 +237,35 @@ async fn historical(
 }
 #[tauri::command]
 async fn save_design(text: String, gameplay: Option<bool>) -> Result<bool> {
-    let Some(file) = rfd::AsyncFileDialog::new()
-        .set_title("Export Markdown")
-        .add_filter("Markdown", &["md"])
-        .set_file_name(if gameplay.unwrap_or(false) {
+    save_export(
+        text,
+        "Markdown",
+        "md",
+        if gameplay.unwrap_or(false) {
             "Gameplay.md"
         } else {
             "Game-design.md"
-        })
+        },
+    )
+    .await
+}
+#[tauri::command]
+async fn save_playtest(text: String) -> Result<bool> {
+    save_export(text, "Playtest", "json", "Playtest.json").await
+}
+async fn save_export(text: String, kind: &str, extension: &str, name: &str) -> Result<bool> {
+    let Some(file) = rfd::AsyncFileDialog::new()
+        .set_title(format!("Export {kind}"))
+        .add_filter(kind, &[extension])
+        .set_file_name(name)
         .save_file()
         .await
     else {
         return Ok(false);
     };
     let path = file.path();
-    if path.extension().and_then(|s| s.to_str()) != Some("md") {
-        return Err("Choose a filename ending in .md".into());
+    if path.extension().and_then(|s| s.to_str()) != Some(extension) {
+        return Err(format!("Choose a filename ending in .{extension}"));
     }
     fs::write(path, text).map_err(err)?;
     Ok(true)
@@ -297,6 +310,7 @@ fn main() {
             tree,
             historical,
             save_design,
+            save_playtest,
             playtest,
             editor_poll,
             editor_select

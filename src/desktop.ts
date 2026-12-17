@@ -157,3 +157,14 @@ export async function saveGameplay(text: string) {
 }
 export const pollPlaytest = (root: string) =>
   invoke<unknown>("playtest", { root });
+export async function savePlaytest(id: string, text: string) {
+  if (desktop) {
+    await invoke("save_playtest", { text });
+    return;
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  a.download = "playtest-" + id + ".json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}

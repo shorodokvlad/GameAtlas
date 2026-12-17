@@ -85,6 +85,29 @@ test("Unity view shows live objects, handles selection acknowledgements and disc
             case "archive":
             case "commits":
               return "";
+            case "playtest":
+              return {
+                active: true,
+                id: "abc",
+                started: "2026-02-01",
+                samples: [
+                  {
+                    scene: "Forest",
+                    actor: 2,
+                    x: 0,
+                    y: 0,
+                    z: 0,
+                    t: 1,
+                    hp: 0,
+                    coins: 0,
+                    quests: 0,
+                    healthKnown: false,
+                    coinsKnown: false,
+                    questsKnown: false,
+                    fps: 60,
+                  },
+                ],
+              };
             case "editor_poll":
               if (localStorage.getItem("offline"))
                 throw Error("Unity stopped responding");
@@ -131,4 +154,7 @@ test("Unity view shows live objects, handles selection acknowledgements and disc
     "Unity stopped responding",
   );
   await expect(page.locator(".hierarchy")).toHaveCount(0);
+  await page.getByRole("button", { name: "Playtests", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Recording in Unity");
+  await expect(page.getByRole("row", { name: /Deaths/ })).toContainText("N/A");
 });
