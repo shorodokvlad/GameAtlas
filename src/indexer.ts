@@ -1,0 +1,152 @@
+export type Source = {
+  path: string;
+  size: number;
+  modified: number;
+  read: () => Promise<Blob>;
+};
+export const kinds = [
+  "Images",
+  "Prefabs",
+  "Scenes",
+  "Scripts",
+  "Audio",
+  "Models",
+  "Materials",
+  "Other",
+] as const;
+export type Kind = (typeof kinds)[number];
+export type Asset = Source & {
+  kind: Kind;
+  guid?: string;
+  uses: string[];
+  usedBy: string[];
+  unknown: string[];
+};
+export type Index = {
+  assets: Map<string, Asset>;
+  warnings: string[];
+  version?: string;
+  cache: Map<string, { stamp: string; refs: string[] }>;
+};
+
+export function classify(path: string): Kind {
+  const ext = path.split(".").pop()?.toLowerCase() ?? "";
+  if (/^(png|jpg|jpeg|webp|gif|bmp|avif|tga|psd|tif|tiff|exr)$/.test(ext))
+    return "Images";
+  if (ext === "prefab") return "Prefabs";
+  if (ext === "unity") return "Scenes";
+  if (ext === "cs") return "Scripts";
+  if (/^(wav|mp3|ogg|aiff|flac)$/.test(ext)) return "Audio";
+  if (/^(fbx|obj|blend|gltf|glb|dae)$/.test(ext)) return "Models";
+  if (/^(mat|shader|shadergraph)$/.test(ext)) return "Materials";
+  return "Other";
+}
+export function relevant(path: string) {
+  return (
+    path === "ProjectSettings/ProjectVersion.txt" ||
+    (path.startsWith("Assets/") && !path.includes("/."))
+  );
+}
+
+const serialized =
+  /\.(unity|prefab|mat|asset|controller|anim|overridecontroller|spriteatlas|playable|mask|guiskin|meta)$/i;
+export async function scan(
+  sources: Source[],
+  previous?: Index,
+): Promise<Index> {
+  const files = sources
+    .filter((f) => relevant(f.path))
+    .sort((a, b) => a.path.localeCompare(b.path));
+  const assets = new Map<string, Asset>();
+  const owners = new Map<string, string[]>();
+  const warnings: string[] = [];
+  const cache: Index["cache"] = new Map();
+  let version: string | undefined;
+  for (const f of files) {
+    if (f.path.startsWith("Assets/") && !f.path.endsWith(".meta")) {
+      assets.set(f.path, {
+        ...f,
+        kind: classify(f.path),
+        uses: [],
+        usedBy: [],
+        unknown: [],
+      });
+    }
+  }
+  if (!assets.size && !files.some((f) => f.path.startsWith("ProjectSettings/")))
+    throw Error(
+      "Choose a Unity project root containing Assets and ProjectSettings.",
+    );
+  // Bound parallel reads. Binary image/audio/model data is only opened for previews.
+  let cursor = 0;
+  async function worker() {
+    while (cursor < files.length) {
+      const f = files[cursor++];
+      const settings = f.path === "ProjectSettings/ProjectVersion.txt";
+      if (!settings && !serialized.test(f.path)) continue;
+      if (f.size > 8 * 1024 * 1024) {
+        warnings.push("Over 8 MiB, skipped references in " + f.path);
+        continue;
+      }
+      const stamp = f.size + ":" + f.modified;
+      const old = previous?.cache.get(f.path);
+      if (!settings && old?.stamp === stamp) {
+        cache.set(f.path, old);
+        continue;
+      }
+      try {
+        const text = await (await f.read()).text();
+        if (settings) {
+          version = /m_EditorVersion:\s*(\S+)/.exec(text)?.[1];
+          continue;
+        }
+        if (text.includes("\0")) {
+          warnings.push("Binary serialization in " + f.path);
+          continue;
+        }
+        const meta = f.path.endsWith(".meta");
+        const pattern = meta
+          ? /^guid:\s*([\da-f]{32})\b/gim
+          : /\bguid:\s*([\da-f]{32})\b/gi;
+        const refs = [
+          ...new Set(
+            Array.from(text.matchAll(pattern), (m) => m[1].toLowerCase()),
+          ),
+        ];
+        cache.set(f.path, { stamp, refs });
+      } catch {
+        warnings.push("Could not read " + f.path);
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: 6 }, worker));
+  for (const a of assets.values()) {
+    const id = cache.get(a.path + ".meta")?.refs[0];
+    if (!id) {
+      warnings.push("No GUID for " + a.path);
+      continue;
+    }
+    a.guid = id;
+    const list = owners.get(id) ?? [];
+    list.push(a.path);
+    owners.set(id, list);
+  }
+  for (const [id, paths] of owners)
+    if (paths.length > 1)
+      warnings.push("Duplicate GUID " + id + " in " + paths.join(", "));
+  for (const a of assets.values()) {
+    for (const id of cache.get(a.path)?.refs ?? []) {
+      if (/^0{16}[ef0]0{15}$/.test(id)) continue;
+      const paths = owners.get(id);
+      if (paths?.length !== 1) {
+        a.unknown.push(id);
+        continue;
+      }
+      const target = paths[0];
+      if (target === a.path) continue;
+      a.uses.push(target);
+      assets.get(target)!.usedBy.push(a.path);
+    }
+  }
+  return { assets, warnings: warnings.sort(), version, cache };
+}
