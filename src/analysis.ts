@@ -72,9 +72,13 @@ export function analyze(index: Index) {
   const unresolved = all.flatMap((a) =>
     a.unknown.map((id) => ({ asset: a, id, missing: missing.get(id) })),
   );
+  const owners = new Map<string, number>();
+  for (const a of all)
+    if (a.guid) owners.set(a.guid, (owners.get(a.guid) ?? 0) + 1);
   const unused = all.filter(
     (a) =>
       a.guid &&
+      owners.get(a.guid) === 1 &&
       !a.usedBy.length &&
       !["Scenes", "Scripts", "Other"].includes(a.kind) &&
       !/(^|\/)(Resources|Editor|StreamingAssets|AddressableAssetsData|Plugins|Gizmos)\//i.test(

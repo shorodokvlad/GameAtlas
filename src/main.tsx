@@ -1,3 +1,5 @@
+import { Health } from "./Health.tsx";
+import { Activity } from "lucide-react";
 import {
   desktop,
   nativeFolder,
@@ -358,11 +360,18 @@ function App() {
             "World explorer",
             "Dependencies",
             "Development history",
+            "Project health",
             "Scan report",
           ].map((v, i) => {
-            const Icon = [Boxes, Gamepad2, MapPin, Network, History, ScanLine][
-              i
-            ];
+            const Icon = [
+              Boxes,
+              Gamepad2,
+              MapPin,
+              Network,
+              History,
+              Activity,
+              ScanLine,
+            ][i];
             return (
               <button
                 key={v}
@@ -425,7 +434,16 @@ function App() {
                   : null}
             </small>
           </h1>
-          {page === "Development history" && index ? (
+          {page === "Project health" && index ? (
+            <Health
+              index={index}
+              Preview={Preview}
+              open={(p) => {
+                follow(p);
+                V("Dependencies");
+              }}
+            />
+          ) : page === "Development history" && index ? (
             <Timeline
               index={index}
               demo={folder === demo}
@@ -589,6 +607,7 @@ function App() {
           )}
         </main>
         {current &&
+          page !== "Project health" &&
           page !== "Development history" &&
           page !== "World explorer" &&
           page !== "Scan report" && (
