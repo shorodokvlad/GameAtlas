@@ -1,3 +1,4 @@
+import { Graph } from "./NetworkView.tsx";
 import { useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -320,15 +321,7 @@ function App() {
                   </button>
                 </p>
               ) : page === "Dependencies" ? (
-                <div className="graph">
-                  <label>Used by</label>
-                  {links(current.usedBy)}
-                  <i />
-                  <b>{nameOf(current.path)}</b>
-                  <i />
-                  <label>References</label>
-                  {links(current.uses)}
-                </div>
+                <Graph assets={index!.assets} root={current} follow={follow} />
               ) : (
                 <>
                   <div className={list ? "rows" : "grid"}>
