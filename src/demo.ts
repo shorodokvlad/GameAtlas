@@ -274,7 +274,10 @@ export const demo: Folder = {
     );
     const refs: string[] = [];
     const script = asset("Scripts/Actor.cs", "public class Actor {}");
-    const loot = asset("Scripts/Pickup.cs", "public class Pickup {}");
+    const loot = asset(
+      "Scripts/Pickup.cs",
+      "public class Pickup { public InventoryManager inventory; }",
+    );
     const imgs = await Promise.all(
       Object.entries(patterns).map(
         async ([name, rows]) => [name, await pixel(rows)] as const,

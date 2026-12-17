@@ -1,0 +1,131 @@
+.archTools,
+.archLayout,
+.archLegend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.archTools {
+  margin-bottom: 14px;
+}
+.archTools button {
+  font-size: 12px;
+  background: #1a202b;
+  border: 1px solid #303948;
+}
+.archTools button[aria-pressed="true"] {
+  color: var(--green);
+  background: #193433;
+  border-color: #427f72;
+}
+.archTools label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 0 auto;
+  text-transform: none;
+  font-size: 12px;
+  letter-spacing: 0;
+  color: #d2d7e3;
+  cursor: pointer;
+}
+.archTools input {
+  accent-color: var(--green);
+}
+.archLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(290px, 28%, 380px);
+  gap: 18px;
+  align-items: start;
+}
+.archLegend {
+  gap: 16px;
+  margin: 4px 0 14px;
+}
+.archLegend small:nth-child(2)::before,
+.archLegend small:nth-child(3)::before {
+  content: "";
+  width: 20px;
+  border-top: 2px solid var(--green);
+}
+.archLegend small:nth-child(3)::before {
+  border-top: 2px dashed #f2b673;
+}
+.archPanel {
+  background: #161b23;
+  border: 1px solid #303541;
+  border-radius: 12px;
+  padding: 15px;
+  max-height: calc(100dvh - 230px);
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.archPanel h3 {
+  margin: 5px auto 5px 0;
+}
+.archPanel h2 {
+  margin-top: 8px;
+}
+.archPanel .search {
+  margin-bottom: 10px;
+}
+.archRow {
+  width: 100%;
+  text-align: left;
+  justify-content: start;
+  padding: 12px 6px;
+  border-bottom: 1px solid #282e39;
+}
+.archRow svg {
+  color: #ab9af4;
+}
+.archRow svg:last-child {
+  margin-left: auto;
+  color: #95a5bd;
+  width: 14px;
+}
+.archRow small {
+  display: block;
+  font-size: 11px;
+  margin-top: 5px;
+  white-space: normal;
+}
+.archOpen,
+.archBack {
+  padding: 5px 0;
+  font-size: 12px;
+  color: var(--green);
+  margin-bottom: 10px;
+}
+.architecture .graph {
+  height: max(385px, calc(100dvh - 310px));
+}
+@media (max-width: 1000px) {
+  .archLayout {
+    grid-template-columns: 1fr;
+  }
+  .architecture .graph {
+    height: 365px;
+  }
+  .archPanel {
+    max-height: 480px;
+  }
+  main:has(.architecture) {
+    max-height: none;
+  }
+}
+.archPair {
+  padding: 10px 0;
+  border-bottom: 1px solid #303541;
+}
+.archPair button {
+  color: var(--green);
+  font-size: 12px;
+  padding: 4px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.archPair button:last-child {
+  color: #c1affc;
+}

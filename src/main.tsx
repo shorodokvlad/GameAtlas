@@ -1,3 +1,5 @@
+import { ArchitectureView } from "./ArchitectureView.tsx";
+import { Waypoints } from "lucide-react";
 import { Production } from "./Production.tsx";
 import { Columns3, ListPlus } from "lucide-react";
 import { DesignView } from "./DesignView.tsx";
@@ -120,6 +122,7 @@ function App() {
         : new Map<string, { group: string; reason: string; image?: Asset }>(),
     [content, index],
   );
+  const [impactPath, setImpactPath] = useState("");
   const [initialTask, linkTask] = useState("");
   const [location, setLocation] = useState("");
   const [session, save] = useState<Session>({ local: [] });
@@ -365,6 +368,7 @@ function App() {
             "Game content",
             "Design document",
             "World explorer",
+            "Project graph",
             "Dependencies",
             "Development history",
             "Project health",
@@ -376,6 +380,7 @@ function App() {
               Gamepad2,
               BookOpen,
               MapPin,
+              Waypoints,
               Network,
               History,
               Activity,
@@ -393,6 +398,7 @@ function App() {
                     P("");
                     M(60);
                   } else if (content && current) P(current.path);
+                  setImpactPath("");
                   linkTask("");
                   V(v);
                 }}
@@ -444,7 +450,16 @@ function App() {
                   : null}
             </small>
           </h1>
-          {page === "Production" && index ? (
+          {page === "Project graph" && index ? (
+            <ArchitectureView
+              assets={index.assets}
+              initial={impactPath}
+              open={(p) => {
+                follow(p);
+                V("Library");
+              }}
+            />
+          ) : page === "Production" && index ? (
             <Production
               key={folder.root ?? folder.name}
               folder={folder}
@@ -640,6 +655,7 @@ function App() {
           )}
         </main>
         {current &&
+          page !== "Project graph" &&
           page !== "Production" &&
           page !== "Design document" &&
           page !== "Project health" &&
@@ -654,6 +670,16 @@ function App() {
               <Preview a={entries.get(current.path)?.image ?? current} />
               <h2>{nameOf(current.path)}</h2>
               <p>{current.path}</p>
+              <button
+                className="outline"
+                onClick={() => {
+                  setImpactPath(current.path);
+                  V("Project graph");
+                }}
+              >
+                <Waypoints />
+                Analyze impact
+              </button>
               <button
                 className="outline"
                 onClick={() => {
