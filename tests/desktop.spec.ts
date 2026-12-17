@@ -1,0 +1,65 @@
+import { test, expect } from "@playwright/test";
+test("desktop bridge restores the selected project, watches assets and isolates archives", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const roots = ["/games/A", "/games/B"];
+    const id = "a".repeat(40);
+    Object.assign(window, {
+      isTauri: true,
+      __TAURI_INTERNALS__: {
+        async invoke(command: string, args: { root: string; data?: string }) {
+          const root = args?.root;
+          switch (command) {
+            case "projects":
+              return roots;
+            case "select_project":
+              return root;
+            case "revision":
+              return Number(localStorage.getItem("change"));
+            case "files":
+              return [
+                {
+                  path:
+                    "Assets/" +
+                    (localStorage.getItem("change") ? "New" : "Hero") +
+                    ".cs",
+                  modified: 1,
+                  size: 12,
+                },
+              ];
+            case "archive":
+              if (args.data) localStorage.setItem(root, args.data);
+              return localStorage.getItem(root) ?? "";
+            case "commits":
+              return id + "\t2026-03-15T00:00:00Z\tFirst level";
+            case "tree":
+              return "100644 blob " + id + "  10\tAssets/Hero.cs\0";
+            default:
+              throw Error(command);
+          }
+        },
+      },
+    });
+  });
+  await page.goto("/");
+  const history = page
+    .getByText("Development history", { exact: true })
+    .first();
+  await expect(page.locator("aside h2")).toHaveText("Hero.cs");
+  await page.evaluate(() => localStorage.setItem("change", "1"));
+  await expect(page.locator("aside h2")).toHaveText("New.cs");
+  await history.click();
+  await page.getByText("Git commits · 1").click();
+  await expect(page.locator(".diff h2")).toContainText("First level");
+  await page.getByText("Capture snapshot").click();
+  await expect(page.locator(".diff h2")).toHaveText("Snapshot 1");
+  await page.getByLabel("Recent projects").selectOption("/games/B");
+  await expect(page.locator("nav section b")).toHaveText("B");
+  await history.click();
+  await expect(page.getByText(/Capture your first snapshot/)).toBeVisible();
+  await page.reload();
+  await expect(page.locator("nav section b")).toHaveText("A");
+  await history.click();
+  await expect(page.locator(".diff h2")).toHaveText("Snapshot 1");
+});

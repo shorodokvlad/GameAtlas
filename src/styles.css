@@ -507,3 +507,26 @@ aside label {
   margin: 4px 0;
   color: #c7d8d6;
 }
+.recent {
+  max-width: 230px;
+  min-width: 100px;
+  border-radius: 7px;
+  background: #1a202a;
+  border: 1px solid #354050;
+  font: inherit;
+  padding: 8px;
+}
+.nativeHistory {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  overflow-wrap: anywhere;
+}
+.nativeHistory button {
+  flex: none;
+}
+.nativeHistory [aria-pressed="true"] {
+  color: var(--green);
+  background: #193433;
+}

@@ -1,3 +1,13 @@
+import {
+  desktop,
+  nativeFolder,
+  projects,
+  revision,
+  restore,
+  persist,
+  syncGit,
+  type Saved,
+} from "./desktop.ts";
 import { Timeline, type Session } from "./Timeline.tsx";
 import { History } from "lucide-react";
 import { WorldView } from "./WorldView.tsx";
@@ -106,13 +116,19 @@ function App() {
   );
   const [location, setLocation] = useState("");
   const [session, save] = useState<Session>({ local: [] });
+  const [recent, setRecent] = useState<string[]>([]);
+  const [stored, setStored] = useState<Saved>();
+  const [gitStatus, status] = useState("");
+  const tick = useRef(-1);
   const lock = useRef(false);
-  async function load(open = false, auto = false) {
+  async function load(open = false, auto = false, root?: string) {
     if (lock.current) return;
     lock.current = true;
     if (!auto) B(true);
     try {
-      const target = open ? await choose() : folder;
+      const target = open
+        ? await (desktop ? nativeFolder(root) : choose())
+        : folder;
       const files = await target.files();
       if (!files.length && target !== demo)
         throw Error(
@@ -136,10 +152,20 @@ function App() {
         )
       )
         return;
+      if (open && target.root) {
+        const [data, library] = await Promise.all([
+          restore(target.root),
+          projects(),
+        ]);
+        setStored(data);
+        save({ local: data.local });
+        setRecent(library);
+        tick.current = -1;
+      }
       F(target);
       I(next);
       if (open) {
-        save({ local: [] });
+        if (!target.root) save({ local: [] });
         setLocation("");
         P("");
         filter("All assets");
@@ -152,15 +178,79 @@ function App() {
     }
   }
   useEffect(() => {
-    void load();
+    if (!desktop) {
+      void load();
+      return;
+    }
+    projects()
+      .then((list) => {
+        setRecent(list);
+        return load(!!list.length, false, list[0]);
+      })
+      .catch((e) => E(String(e)));
   }, []);
   useEffect(() => {
     if (!folder.live) return;
+    const timer = folder.root
+      ? setInterval(async () => {
+          if (lock.current) return;
+          try {
+            const next = await revision();
+            if (next !== tick.current && !lock.current) {
+              tick.current = next;
+              void load(false, true);
+            }
+          } catch (e) {
+            E(String(e));
+          }
+        }, 700)
+      : undefined;
     const id = setInterval(() => {
       if (!document.hidden) void load(false, true);
     }, 15000);
-    return () => clearInterval(id);
+    return () => {
+      clearInterval(id);
+      clearInterval(timer);
+    };
   }, [folder, index]);
+  useEffect(() => {
+    const root = folder.root;
+    if (!root || !stored) return;
+    let active = true,
+      running = false;
+    async function sync() {
+      if (running) return;
+      running = true;
+      try {
+        const result = await syncGit(root!, stored!, () => active);
+        if (active) {
+          if (result) setStored((prev) => prev && { ...prev, ...result });
+          status(
+            (result ?? stored!).git.length
+              ? "Git synced"
+              : "No commits under Assets",
+          );
+        }
+      } catch (e) {
+        if (active) status("Git unavailable · " + String(e).slice(0, 160));
+      } finally {
+        running = false;
+      }
+    }
+    status("Checking Git…");
+    void sync();
+    const timer = setInterval(sync, 20000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [folder.root, stored?.log]);
+  useEffect(() => {
+    if (folder.root && stored)
+      persist(folder.root, { ...stored, local: session.local }).catch((e) =>
+        E("History could not be saved. " + String(e)),
+      );
+  }, [folder.root, stored, session.local]);
   function filter(k: string) {
     K(k);
     Q("");
@@ -219,6 +309,26 @@ function App() {
           <ChevronRight />
           {page}
         </div>
+        {desktop && recent.length > 0 && (
+          <select
+            className="recent"
+            aria-label="Recent projects"
+            disabled={busy}
+            value={folder.root ?? ""}
+            onChange={(e) => void load(true, false, e.target.value)}
+          >
+            {!folder.root && (
+              <option value="" disabled>
+                Recent projects
+              </option>
+            )}
+            {recent.map((p) => (
+              <option key={p} value={p}>
+                {p.split("/").pop()} · {p}
+              </option>
+            ))}
+          </select>
+        )}
         <button
           title="Refresh"
           disabled={busy}
@@ -319,6 +429,11 @@ function App() {
             <Timeline
               index={index}
               demo={folder === demo}
+              native={
+                folder.root
+                  ? { git: stored?.git ?? [], status: gitStatus }
+                  : undefined
+              }
               session={session}
               save={save}
             />

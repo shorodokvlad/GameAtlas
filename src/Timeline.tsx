@@ -58,23 +58,32 @@ export type Session = {
 export function Timeline({
   index,
   demo,
+  native,
   session,
   save,
 }: {
   index: Index;
   demo: boolean;
+  native?: { git: Snapshot[]; status: string };
   session: Session;
   save: (s: Session) => void;
 }) {
+  const [mode, setMode] = useState<"git" | "local">("local");
+  const git = mode === "git" && native;
   const [error, E] = useState("");
   const file = useRef<HTMLInputElement>(null);
   const history = useMemo(
     () =>
       session.external ??
-      (demo ? [...session.local, ...sample(index)] : session.local),
-    [session, index, demo],
+      (git
+        ? git.git
+        : demo
+          ? [...session.local, ...sample(index)]
+          : session.local),
+    [session, index, demo, git],
   );
   function capture() {
+    setMode("local");
     const title = "Snapshot " + (session.local.length + 1);
     save({
       local: [
@@ -98,6 +107,17 @@ export function Timeline({
   }
   return (
     <div className="history">
+      {native && !session.external && (
+        <div className="nativeHistory">
+          <button aria-pressed={!git} onClick={() => setMode("local")}>
+            Snapshots
+          </button>
+          <button aria-pressed={!!git} onClick={() => setMode("git")}>
+            Git commits · {native.git.length}
+          </button>
+          <small>{native.status}</small>
+        </div>
+      )}
       <div className="actions">
         {session.external ? (
           <button onClick={() => save({ local: session.local })}>
@@ -140,18 +160,24 @@ export function Timeline({
       <p>
         {session.source
           ? "Viewing " + session.source
-          : demo
-            ? "Emberfall · Sample history"
-            : "Local session · Export before reloading or switching projects to keep snapshots."}
+          : native
+            ? git
+              ? "Last 20 commits affecting Assets · Checked every 20 seconds"
+              : "Snapshots saved on this Mac"
+            : demo
+              ? "Emberfall · Sample history"
+              : "Local session · Export before reloading or switching projects to keep snapshots."}
       </p>
-      <details>
-        <summary>Load Git commits</summary>Run{" "}
-        <code>npm run history -- "/path/to/Unity project"</code> in the
-        GameAtlas repository. Import the generated .gameatlas.json file here.
-      </details>
+      {!native && (
+        <details>
+          <summary>Load Git commits</summary>Run{" "}
+          <code>npm run history -- "/path/to/Unity project"</code> in the
+          GameAtlas repository. Import the generated .gameatlas.json file here.
+        </details>
+      )}
       {history.length ? (
         <Compare
-          key={(session.source ?? "local") + history.length}
+          key={(session.source ?? mode) + history.length}
           history={history}
         />
       ) : (
