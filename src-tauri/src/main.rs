@@ -293,3 +293,52 @@ mod tests {
         fs::remove_dir_all(base).unwrap()
     }
 }
+
+#[cfg(test)]
+#[test]
+fn git_reads_committed_nested_assets_without_checkout() {
+    let base = std::env::temp_dir().join(format!("atlas-git-test-{}", std::process::id()));
+    let root = base.join("Nested");
+    fs::create_dir_all(root.join("Assets")).unwrap();
+    git(&base, &["init", "-q"]).unwrap();
+    let file = root.join("Assets/Test.unity");
+    fs::write(&file, b"scene").unwrap();
+    git(&base, &["add", "Nested"]).unwrap();
+    git(
+        &base,
+        &[
+            "-c",
+            "user.name=Atlas",
+            "-c",
+            "user.email=test@example.org",
+            "-c",
+            "commit.gpgsign=false",
+            "commit",
+            "-qm",
+            "Scene",
+        ],
+    )
+    .unwrap();
+    fs::write(&file, b"pending").unwrap();
+    let commit = String::from_utf8(
+        git(&root, &["log", "-1", "--format=%H", "HEAD", "--", "Assets"]).unwrap(),
+    )
+    .unwrap();
+    let id = commit.trim();
+    assert!(valid(id));
+    assert!(
+        String::from_utf8(git(&root, &["ls-tree", "-rlz", id, "--", "Assets"]).unwrap())
+            .unwrap()
+            .contains("Assets/Test.unity")
+    );
+    assert_eq!(
+        git(
+            &root,
+            &["cat-file", "blob", &format!("{id}:./Assets/Test.unity")]
+        )
+        .unwrap(),
+        b"scene"
+    );
+    assert_eq!(fs::read(&file).unwrap(), b"pending");
+    fs::remove_dir_all(base).unwrap()
+}

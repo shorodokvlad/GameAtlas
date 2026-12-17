@@ -4,7 +4,27 @@ A local Unity asset explorer. Pick a sprite, find the prefabs that reference it,
 
 ![Emberfall demo showing the asset library and inspector](docs/preview.png)
 
-## Run locally
+## macOS desktop app
+
+Build on macOS with Rust, Xcode Command Line Tools, Node.js 22.18+ and npm installed.
+
+```sh
+npm ci
+npm run desktop
+open src-tauri/target/release/bundle/macos/GameAtlas.app
+```
+
+The app embeds the frontend and runs without a development server. This build is for local use. It has no Developer ID signature or Apple notarization.
+
+Select a trusted Unity project root with **Open project**. The app remembers your recent folders and opens the last selection on launch. Choose another project from the header. If a folder moves, select its new location. The watcher monitors Assets, coalescing changes about every 700 ms. The periodic refresh remains a fallback. Symlinks are skipped.
+
+Under **Development history**, use **Snapshots** for manual captures or **Git commits** for the most recent 20 first-parent commits affecting Assets. The app checks local history every 20 seconds using /usr/bin/git. It does not fetch, switch branches, stage or commit changes. The initial scan may take time on large projects. Projects without Git can still use snapshots.
+
+Recent paths, snapshot metadata and cached Git history are stored per user under `~/Library/Application Support/dev.gameatlas.desktop/`. Project history is keyed by absolute folder path. Treat this local data as private. Imported timelines remain temporary.
+
+Run `cargo test --release --manifest-path src-tauri/Cargo.toml` to test the native watcher, path restrictions, reopening and Git access.
+
+## Run in a browser
 
 Use Node.js 22.18+ and npm. From the repository root run
 
@@ -19,7 +39,7 @@ Choose **Open project** and select the Unity root containing Assets and ProjectS
 
 ## Privacy and refresh
 
-Project data stays in browser memory. GameAtlas reads files without editing them or uploading project contents. Reloading returns to the demo. No Unity plugin or account is required.
+In browser mode, project data stays in memory. GameAtlas reads files without editing them or uploading project contents. Reloading returns to the demo. No Unity plugin or account is required.
 
 Browsers with the directory picker API check for changes every 15 seconds while the tab is visible. This enumerates files again and reuses parsed references by size and modification time. Use Refresh to force a fresh scan. On browsers with only folder input support, Refresh asks you to select the folder again.
 
@@ -91,7 +111,7 @@ Exports contain commit subjects, identifiers, timestamps, asset paths, categorie
 
 Use **Capture snapshot** after the project scan completes. For a live folder, refresh before capturing if changes are recent. Manual snapshots compare file sizes, modification times, GUIDs and indexed references. Touching a file can register a change and edits preserving all these signals can be missed. Git comparisons use blob IDs for each asset and its metadata.
 
-**Export** saves the current timeline. Export before reloading or switching projects. Imported timelines are read-only and separate from the current session. **Return to project** restores the session timeline.
+**Export** saves the current timeline. In browser mode, export before reloading or switching projects. Imported timelines are read-only and separate from the current session. **Return to project** restores the session timeline.
 
 ### Reading comparisons
 
