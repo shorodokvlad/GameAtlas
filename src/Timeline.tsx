@@ -113,7 +113,7 @@ export function Timeline({
             Snapshots
           </button>
           <button aria-pressed={!!git} onClick={() => setMode("git")}>
-            Git commits · {native.git.length}
+            Git commits ({native.git.length})
           </button>
           <small>{native.status}</small>
         </div>
@@ -162,11 +162,11 @@ export function Timeline({
           ? "Viewing " + session.source
           : native
             ? git
-              ? "Last 20 commits affecting Assets · Checked every 20 seconds"
+              ? "Checking the last 20 commits affecting Assets every 20 seconds"
               : "Snapshots saved on this Mac"
             : demo
-              ? "Emberfall · Sample history"
-              : "Local session · Export before reloading or switching projects to keep snapshots."}
+              ? "Emberfall sample history"
+              : "Local session. Export before reloading or switching projects to keep snapshots."}
       </p>
       {!native && (
         <details>
@@ -226,7 +226,7 @@ function Compare({ history }: { history: Snapshot[] }) {
             <span>
               {s.title}
               <small>
-                {s.date.slice(0, 10)} · {s.files.length} files
+                {s.date.slice(0, 10)}, {s.files.length} files
               </small>
             </span>
           </button>
@@ -293,14 +293,14 @@ function Compare({ history }: { history: Snapshot[] }) {
             </button>
           ))}
         </div>
-        <h3>Asset changes · {visible.length}</h3>
+        <h3>Asset changes ({visible.length})</h3>
         {visible.slice(0, limit).map((c) => (
           <div className="change" key={c.path}>
             <strong className={c.status}>{c.status}</strong>
             <div>
               {c.path}
               <small>
-                {c.category} ·{" "}
+                {c.category},{" "}
                 {c.locations.map((l) => l.split("/").pop()).join(", ") ||
                   "No indexed scene"}
               </small>

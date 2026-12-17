@@ -247,7 +247,7 @@ export function DesignView({
                   open={label === "Scenes" || label === "Scene contents"}
                 >
                   <summary>
-                    {label} · {paths.length}
+                    {label} ({paths.length})
                   </summary>
                   {paths.map((p) => {
                     const other = byPath.get(p);

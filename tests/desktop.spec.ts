@@ -50,7 +50,7 @@ test("desktop bridge restores the selected project, watches assets and isolates 
   await page.evaluate(() => localStorage.setItem("change", "1"));
   await expect(page.locator("aside h2")).toHaveText("New.cs");
   await history.click();
-  await page.getByText("Git commits · 1").click();
+  await page.getByText("Git commits (1)").click();
   await expect(page.locator(".diff h2")).toContainText("First level");
   await page.getByText("Capture snapshot").click();
   await expect(page.locator(".diff h2")).toHaveText("Snapshot 1");

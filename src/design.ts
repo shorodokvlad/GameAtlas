@@ -100,9 +100,9 @@ export function markdown(
       lines.push(
         "### " + escapeText(e.title),
         "",
-        "**Status** · " + note.status,
+        "**Status** " + note.status,
         "",
-        "**Source** · " + escapeText(e.asset.path),
+        "**Source** " + escapeText(e.asset.path),
         "",
       );
       prose(note);

@@ -105,7 +105,7 @@ export function WorldView({
             ))}
           </select>
           <small>
-            {scenes.length} scenes · {edges.length}{" "}
+            {scenes.length} scenes, {edges.length}{" "}
             {edges.length === 1 ? "link" : "links"}
           </small>
         </div>
@@ -185,7 +185,7 @@ export function WorldView({
             <span>
               {name(asset.path)}
               <small>
-                {group} · {via === scene.path ? "Direct" : "via " + name(via)}
+                {group}, {via === scene.path ? "Direct" : "via " + name(via)}
               </small>
             </span>
             <ArrowUpRight />

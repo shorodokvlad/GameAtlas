@@ -85,7 +85,7 @@ export async function syncGit(root: string, old: Saved, active: () => boolean) {
     git.push(
       snapshot(
         index?.assets ?? new Map(),
-        id.slice(0, 8) + " · " + subject.join(" "),
+        id.slice(0, 8) + "  " + subject.join(" "),
         index?.warnings.length ?? 0,
         date,
         hashes,

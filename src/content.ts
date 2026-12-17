@@ -49,7 +49,7 @@ export function identify(a: Asset, assets: Map<string, Asset>) {
   const folders = a.path.split("/").slice(1, -1).reverse();
   for (const folder of folders) {
     const hit = match(folder);
-    if (hit) return { group: hit.group, reason: "Folder · " + folder };
+    if (hit) return { group: hit.group, reason: "Folder match in " + folder };
   }
   const hit = match(stem(a.path));
   if (hit)
@@ -65,7 +65,7 @@ export function identify(a: Asset, assets: Map<string, Asset>) {
     )
       return {
         group: matches[0].hit!.group,
-        reason: "Linked script · " + matches[0].p.split("/").pop(),
+        reason: "Linked to " + matches[0].p.split("/").pop(),
       };
   }
   return { group: "Unclassified", reason: "No clear category match" };

@@ -61,7 +61,7 @@ export async function exportHistory(cwd: string, limit = 20) {
     snapshots.push(
       snapshot(
         index?.assets ?? new Map(),
-        id.slice(0, 8) + " · " + subject.join(" "),
+        id.slice(0, 8) + "  " + subject.join(" "),
         index?.warnings.length ?? 0,
         date,
         hashes,

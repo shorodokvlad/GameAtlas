@@ -33,7 +33,7 @@ export function Graph({
       label: (
         <button title={asset.path} onClick={() => follow(asset.path)}>
           <small>
-            {level === 0 ? "Selected · " : ""}
+            {level === 0 ? "Selected " : ""}
             {asset.kind}
           </small>
           <span>{asset.path.split("/").pop()}</span>
@@ -67,7 +67,7 @@ export function Graph({
           ))}
         </div>
         <small>
-          {points.length} assets · {edges.length} links
+          {points.length} assets, {edges.length} links
         </small>
       </div>
       {truncated && (

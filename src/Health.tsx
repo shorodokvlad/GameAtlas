@@ -179,7 +179,7 @@ export function Health({
                 scripts.length ? count(scripts.length, "shared script") : "",
               ]
                 .filter(Boolean)
-                .join(" · "),
+                .join(", "),
               [...shared, ...scripts],
             );
           })
@@ -188,7 +188,7 @@ export function Health({
   return (
     <div className="health">
       <p>
-        {index.assets.size} assets · {r.scenes.length} scenes ·{" "}
+        {index.assets.size} assets, {r.scenes.length} scenes,{" "}
         {index.warnings.length} scan warnings
       </p>
       <div className="healthTabs">
@@ -223,9 +223,9 @@ export function Health({
               row(
                 a,
                 r.entries.get(a.path)!.reason +
-                  " · " +
+                  ", " +
                   count(a.usedBy.length, "direct user") +
-                  " · " +
+                  ", " +
                   count(
                     r.scenes.filter((s) => s.members.has(a.path)).length,
                     "scene",
@@ -257,7 +257,7 @@ export function Health({
           {row(
             actor,
             r.entries.get(actor.path)!.group +
-              " · " +
+              ", " +
               r.entries.get(actor.path)!.reason,
           )}
           <h3>Related prefabs</h3>
@@ -280,9 +280,9 @@ export function Health({
               {row(
                 asset,
                 (missing
-                  ? "Possible missing file · " + missing.join(", ")
+                  ? "Possible missing file at " + missing.join(", ")
                   : "Unknown target") +
-                  " · " +
+                  ", " +
                   id,
               )}
             </div>
@@ -297,7 +297,7 @@ export function Health({
           </p>
           {r.unused
             .slice(0, limit)
-            .map((a) => row(a, a.kind + " · No indexed users"))}
+            .map((a) => row(a, a.kind + ", no indexed users"))}
         </>
       )}
       {!values[tab] && tab !== 2 && <p>No matching assets in this scan.</p>}

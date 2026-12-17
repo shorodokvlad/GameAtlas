@@ -236,7 +236,7 @@ function App() {
           );
         }
       } catch (e) {
-        if (active) status("Git unavailable · " + String(e).slice(0, 160));
+        if (active) status("Git unavailable — " + String(e).slice(0, 160));
       } finally {
         running = false;
       }
@@ -328,7 +328,7 @@ function App() {
             )}
             {recent.map((p) => (
               <option key={p} value={p}>
-                {p.split("/").pop()} · {p}
+                {p}
               </option>
             ))}
           </select>
@@ -420,7 +420,7 @@ function App() {
           <footer>
             <ShieldCheck />
             {folder.live
-              ? "Local · Auto-refresh"
+              ? "Auto-refresh enabled"
               : folder === demo
                 ? "Local demo"
                 : "Local snapshot"}
@@ -484,7 +484,7 @@ function App() {
           ) : page === "Scan report" ? (
             <>
               <p>
-                {all.length} assets · {warnings.length} scan warnings
+                {all.length} assets, {warnings.length} scan warnings
               </p>
               {warnings.map((w, i) => (
                 <p key={i}>{w}</p>
@@ -662,9 +662,9 @@ function App() {
                 {current.guid ?? "Unavailable"}
               </p>
               <hr />
-              <label>Used by · {current.usedBy.length}</label>
+              <label>Used by ({current.usedBy.length})</label>
               {links(current.usedBy)}
-              <label>References · {current.uses.length}</label>
+              <label>References ({current.uses.length})</label>
               {links(current.uses)}
               {(page === "Library" || content) && (
                 <button
