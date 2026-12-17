@@ -15,7 +15,7 @@
 header,
 button,
 strong,
-section,
+nav section,
 .tools,
 .search,
 .toggle,
@@ -120,13 +120,13 @@ nav {
   display: flex;
   flex-direction: column;
 }
-section {
+nav section {
   padding: 10px;
   border: 1px solid #303541;
   background: #1c2029;
   border-radius: 9px;
 }
-section svg {
+nav section svg {
   background: #39315a;
   color: #c0aaff;
   border-radius: 6px;
@@ -134,7 +134,7 @@ section svg {
   width: 32px;
   height: 32px;
 }
-section div,
+nav section div,
 span,
 .crumb {
   min-width: 0;
@@ -149,7 +149,7 @@ footer,
   font-size: 12px;
   color: var(--soft);
 }
-section small {
+nav section small {
   margin-top: 4px;
   font-size: 10px;
 }
@@ -416,7 +416,7 @@ aside label {
   nav label,
   nav hr,
   footer,
-  section,
+  nav section,
   .crumb {
     display: none;
   }

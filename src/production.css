@@ -1,0 +1,296 @@
+.production {
+  --card: #1b202a;
+  --sub: #adb7ca;
+  overflow-wrap: anywhere;
+}
+.production :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+.prodBar,
+.prodFilters,
+.fieldPair,
+.meter,
+.production h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.prodBar {
+  margin: 0 0 20px;
+}
+.prodBar button[aria-pressed="true"] {
+  color: var(--green);
+  background: #193433;
+}
+.prodBar .secondary {
+  margin-left: auto;
+  border: 1px solid #343c4a;
+}
+.production section {
+  display: block;
+  min-width: 0;
+  background: #15191f;
+  border: 1px solid #272f39;
+  border-radius: 12px;
+  padding: 14px;
+}
+.production h3 {
+  margin: 0 0 14px;
+  min-height: 32px;
+}
+.production section svg {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  background: none;
+  color: inherit;
+  border-radius: 0;
+}
+.prodMetrics,
+.kanban,
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+.prodMetrics > div {
+  background: var(--card);
+  border-radius: 11px;
+  padding: 20px;
+  border: 1px solid #303846;
+}
+.prodMetrics b {
+  display: block;
+  font: 650 30px "Space Grotesk Variable";
+  margin-top: 7px;
+}
+.prodMetrics > div:nth-child(2),
+.prodMetrics > div:last-child {
+  color: var(--green);
+}
+.prodMetrics > div:nth-child(3),
+.production .High,
+.production .late {
+  color: #ff998b;
+}
+.summaryGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.summaryGrid section {
+  padding: 20px;
+}
+.summaryGrid section > button,
+.summaryGrid section > div:not(.meter) {
+  display: flex;
+  width: 100%;
+  text-align: left;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding: 13px 6px;
+}
+.summaryGrid section > button:last-child:not(:disabled) {
+  color: var(--green);
+}
+.summaryGrid small {
+  flex: none;
+}
+.meter {
+  flex-wrap: nowrap;
+}
+.meter progress {
+  accent-color: var(--green);
+  height: 8px;
+  width: 100%;
+  flex: 1;
+}
+button .meter {
+  width: 46%;
+  flex: none;
+}
+.production :is(input, textarea, select) {
+  border-radius: 7px;
+  background: #141922;
+  color: #ebeff6;
+  font: 13px "Inter Variable";
+  border: 1px solid #343c49;
+  padding: 10px;
+  min-width: 0;
+  max-width: 100%;
+}
+.prodFilters input {
+  flex: 1;
+  min-width: 158px;
+}
+.prodFilters select {
+  max-width: min(190px, 100%);
+}
+.kanban section {
+  min-height: 310px;
+  padding: 12px;
+}
+.kanban h3 {
+  padding-left: 6px;
+  color: #b1bbcf;
+}
+.kanban h3 button,
+.production h2 button {
+  margin-left: auto;
+}
+.kanban section:nth-child(2) h3 {
+  color: #8cbefa;
+}
+.kanban section:nth-child(3) h3 {
+  color: #bda4ff;
+}
+.kanban section:last-child h3,
+.production .Low {
+  color: var(--green);
+}
+.production .Medium {
+  color: #ecc47d;
+}
+.task {
+  background: var(--card);
+  border: 1px solid #303746;
+  border-radius: 10px;
+  padding: 14px;
+  margin: 10px 0;
+  cursor: grab;
+}
+.task:hover {
+  border-color: #688d89;
+}
+.task small {
+  font-size: 11px;
+  gap: 7px;
+  color: var(--sub);
+  margin-top: 9px;
+}
+.task .editTask {
+  display: block;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  text-align: left;
+  background: none;
+  padding: 0;
+  width: 100%;
+}
+.editTask small {
+  margin: 0 0 12px;
+  flex-wrap: wrap;
+}
+.editTask small b {
+  font-size: 10px;
+  background: #ffffff09;
+  padding: 3px 6px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.kanban .linked {
+  font-size: 11px;
+  padding: 5px;
+  margin: 10px 0 13px;
+  width: 100%;
+  background: #10141c;
+  text-align: left;
+  color: #c1cada;
+  justify-content: start;
+  gap: 6px;
+}
+.kanban .linked:hover {
+  color: var(--green);
+}
+.linked svg {
+  margin-left: auto;
+}
+.linked .preview {
+  width: 30px;
+  height: 30px;
+  padding: 3px;
+  flex: none;
+  border-radius: 5px;
+}
+.production dialog {
+  background: #1b2029;
+  border: 1px solid #384152;
+  border-radius: 14px;
+  padding: 24px;
+  width: min(510px, 95vw);
+  max-height: 90dvh;
+  color: #f1f3f8;
+}
+.production dialog::backdrop {
+  background: #080b11bf;
+}
+.production dialog h2 {
+  margin: 0;
+}
+.production dialog label {
+  display: block;
+  margin: 14px 0 0;
+  color: #bbc6d5;
+  text-transform: none;
+  font-size: 12px;
+  letter-spacing: 0;
+}
+.production dialog :is(input, textarea, select) {
+  width: 100%;
+  margin-top: 6px;
+  display: block;
+}
+.production dialog textarea {
+  resize: vertical;
+  min-height: 78px;
+}
+.fieldPair label {
+  width: calc(50% - 4px);
+  min-width: 0;
+}
+.production dialog .prodBar {
+  margin: 22px 0 0;
+}
+@media (max-width: 1160px) {
+  .kanban {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .summaryGrid {
+    grid-template-columns: 1fr;
+  }
+  .prodMetrics {
+    grid-template-columns: 1fr 1fr;
+  }
+  .prodBar .secondary {
+    margin-left: 0;
+  }
+  main:has(.production) {
+    max-height: none;
+  }
+}
+@media (max-width: 560px) {
+  .kanban {
+    grid-template-columns: 1fr;
+  }
+  .kanban section {
+    min-height: 120px;
+  }
+  .fieldPair label {
+    width: 100%;
+  }
+  .prodBar button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .prodMetrics > div {
+    padding: 12px;
+  }
+  .summaryGrid small {
+    font-size: 10px;
+  }
+}

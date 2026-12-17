@@ -1,3 +1,5 @@
+import { Production } from "./Production.tsx";
+import { Columns3, ListPlus } from "lucide-react";
 import { DesignView } from "./DesignView.tsx";
 import { BookOpen } from "lucide-react";
 import { Health } from "./Health.tsx";
@@ -118,6 +120,7 @@ function App() {
         : new Map<string, { group: string; reason: string; image?: Asset }>(),
     [content, index],
   );
+  const [initialTask, linkTask] = useState("");
   const [location, setLocation] = useState("");
   const [session, save] = useState<Session>({ local: [] });
   const [recent, setRecent] = useState<string[]>([]);
@@ -358,6 +361,7 @@ function App() {
           <label>Workspace</label>
           {[
             "Library",
+            "Production",
             "Game content",
             "Design document",
             "World explorer",
@@ -368,6 +372,7 @@ function App() {
           ].map((v, i) => {
             const Icon = [
               Boxes,
+              Columns3,
               Gamepad2,
               BookOpen,
               MapPin,
@@ -388,6 +393,7 @@ function App() {
                     P("");
                     M(60);
                   } else if (content && current) P(current.path);
+                  linkTask("");
                   V(v);
                 }}
               >
@@ -438,7 +444,19 @@ function App() {
                   : null}
             </small>
           </h1>
-          {page === "Design document" && index ? (
+          {page === "Production" && index ? (
+            <Production
+              key={folder.root ?? folder.name}
+              folder={folder}
+              index={index}
+              Preview={Preview}
+              initial={initialTask}
+              open={(p) => {
+                follow(p);
+                V("Library");
+              }}
+            />
+          ) : page === "Design document" && index ? (
             <DesignView
               key={folder.root ?? folder.name}
               folder={folder}
@@ -622,6 +640,7 @@ function App() {
           )}
         </main>
         {current &&
+          page !== "Production" &&
           page !== "Design document" &&
           page !== "Project health" &&
           page !== "Development history" &&
@@ -635,6 +654,16 @@ function App() {
               <Preview a={entries.get(current.path)?.image ?? current} />
               <h2>{nameOf(current.path)}</h2>
               <p>{current.path}</p>
+              <button
+                className="outline"
+                onClick={() => {
+                  linkTask(current.path);
+                  V("Production");
+                }}
+              >
+                <ListPlus />
+                Create task
+              </button>
               {content && (
                 <div className="evidence">
                   <b>{entries.get(current.path)?.group}</b>
