@@ -1,3 +1,5 @@
+import { Timeline, type Session } from "./Timeline.tsx";
+import { History } from "lucide-react";
 import { WorldView } from "./WorldView.tsx";
 import { Graph } from "./NetworkView.tsx";
 import { catalog, groups } from "./content.ts";
@@ -103,6 +105,7 @@ function App() {
     [content, index],
   );
   const [location, setLocation] = useState("");
+  const [session, save] = useState<Session>({ local: [] });
   const lock = useRef(false);
   async function load(open = false, auto = false) {
     if (lock.current) return;
@@ -136,6 +139,7 @@ function App() {
       F(target);
       I(next);
       if (open) {
+        save({ local: [] });
         setLocation("");
         P("");
         filter("All assets");
@@ -243,9 +247,12 @@ function App() {
             "Game content",
             "World explorer",
             "Dependencies",
+            "Development history",
             "Scan report",
           ].map((v, i) => {
-            const Icon = [Boxes, Gamepad2, MapPin, Network, ScanLine][i];
+            const Icon = [Boxes, Gamepad2, MapPin, Network, History, ScanLine][
+              i
+            ];
             return (
               <button
                 key={v}
@@ -308,7 +315,14 @@ function App() {
                   : null}
             </small>
           </h1>
-          {page === "World explorer" && index ? (
+          {page === "Development history" && index ? (
+            <Timeline
+              index={index}
+              demo={folder === demo}
+              session={session}
+              save={save}
+            />
+          ) : page === "World explorer" && index ? (
             <WorldView
               path={location}
               setPath={setLocation}
@@ -459,60 +473,63 @@ function App() {
             </>
           )}
         </main>
-        {current && page !== "World explorer" && page !== "Scan report" && (
-          <aside key={current.path}>
-            <h3>
-              <PanelRight />
-              Inspector
-            </h3>
-            <Preview a={entries.get(current.path)?.image ?? current} />
-            <h2>{nameOf(current.path)}</h2>
-            <p>{current.path}</p>
-            {content && (
-              <div className="evidence">
-                <b>{entries.get(current.path)?.group}</b>
-                <p>{entries.get(current.path)?.reason}</p>
-                {entries.get(current.path)?.image && (
-                  <small>Preview from linked sprite</small>
-                )}
+        {current &&
+          page !== "Development history" &&
+          page !== "World explorer" &&
+          page !== "Scan report" && (
+            <aside key={current.path}>
+              <h3>
+                <PanelRight />
+                Inspector
+              </h3>
+              <Preview a={entries.get(current.path)?.image ?? current} />
+              <h2>{nameOf(current.path)}</h2>
+              <p>{current.path}</p>
+              {content && (
+                <div className="evidence">
+                  <b>{entries.get(current.path)?.group}</b>
+                  <p>{entries.get(current.path)?.reason}</p>
+                  {entries.get(current.path)?.image && (
+                    <small>Preview from linked sprite</small>
+                  )}
+                </div>
+              )}
+              <hr />
+              <div className="meta">
+                Type <b>{current.kind}</b>
               </div>
-            )}
-            <hr />
-            <div className="meta">
-              Type <b>{current.kind}</b>
-            </div>
-            <div className="meta">
-              Size{" "}
-              <b>
-                {current.size < 1024
-                  ? current.size + " B"
-                  : (current.size / 1024).toFixed(1) + " KB"}
-              </b>
-            </div>
-            <p>
-              GUID
-              <br />
-              {current.guid ?? "Unavailable"}
-            </p>
-            <hr />
-            <label>Used by · {current.usedBy.length}</label>
-            {links(current.usedBy)}
-            <label>References · {current.uses.length}</label>
-            {links(current.uses)}
-            {(page === "Library" || content) && (
-              <button
-                className="outline"
-                onClick={() => {
-                  P(current.path);
-                  V("Dependencies");
-                }}
-              >
-                <Network />
-                View dependencies
-              </button>
-            )}
-          </aside>
-        )}
+              <div className="meta">
+                Size{" "}
+                <b>
+                  {current.size < 1024
+                    ? current.size + " B"
+                    : (current.size / 1024).toFixed(1) + " KB"}
+                </b>
+              </div>
+              <p>
+                GUID
+                <br />
+                {current.guid ?? "Unavailable"}
+              </p>
+              <hr />
+              <label>Used by · {current.usedBy.length}</label>
+              {links(current.usedBy)}
+              <label>References · {current.uses.length}</label>
+              {links(current.uses)}
+              {(page === "Library" || content) && (
+                <button
+                  className="outline"
+                  onClick={() => {
+                    P(current.path);
+                    V("Dependencies");
+                  }}
+                >
+                  <Network />
+                  View dependencies
+                </button>
+              )}
+            </aside>
+          )}
       </div>
     </>
   );

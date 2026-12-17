@@ -1,0 +1,167 @@
+.history {
+  max-width: 1220px;
+  margin: auto;
+}
+.actions,
+.metrics,
+.scopes,
+.change,
+.compare {
+  display: flex;
+  gap: 12px;
+}
+.actions {
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.actions button:not(.primary),
+.history select,
+.metrics button,
+.compare > div {
+  border: 1px solid #303541;
+  background: #191d25;
+  border-radius: 10px;
+}
+.history summary {
+  color: #8fb4e6;
+  cursor: pointer;
+  margin: 8px 0;
+}
+.history code {
+  color: var(--green);
+  overflow-wrap: anywhere;
+}
+.compare {
+  margin-top: 22px;
+  gap: 20px;
+  align-items: flex-start;
+}
+.compare > div {
+  padding: 20px;
+}
+.compare h3 {
+  margin: 0 0 14px;
+}
+.revisions {
+  width: 30%;
+  max-height: 62vh;
+  overflow: auto;
+}
+.revisions button,
+.change {
+  text-align: left;
+  width: 100%;
+  justify-content: start;
+  padding: 15px 10px;
+  overflow-wrap: anywhere;
+}
+.revisions span {
+  white-space: normal;
+}
+.revisions svg {
+  color: #8997af;
+}
+.revisions button[aria-pressed="true"] {
+  color: var(--green);
+  background: #193433;
+}
+.revisions button[aria-pressed="true"] svg {
+  color: inherit;
+}
+.compare small {
+  margin-top: 6px;
+  display: block;
+  font-weight: 400;
+}
+.diff {
+  min-width: 0;
+  flex: 1;
+}
+.diff h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.diff label {
+  margin: 18px 0 7px;
+}
+.history select {
+  width: 100%;
+  min-width: 0;
+  background: #11151c;
+  padding: 10px;
+  font: inherit;
+}
+.scopes {
+  margin-top: 10px;
+}
+.metrics {
+  margin: 18px 0 24px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.metrics button {
+  display: grid;
+  justify-content: start;
+  text-align: left;
+  font-size: 12px;
+  background: #202632;
+  gap: 4px;
+  padding: 12px;
+}
+.metrics button[aria-pressed="true"],
+.metrics button:hover {
+  border-color: currentColor;
+}
+.metrics b {
+  font: 650 26px "Space Grotesk Variable";
+}
+.Added {
+  color: var(--green);
+}
+.Modified {
+  color: #f3c881;
+}
+.Removed {
+  color: #ff979d;
+}
+.Reclassified {
+  color: #bbaaff;
+}
+.change {
+  border-top: 1px solid #303541;
+  align-items: center;
+  font-size: 13px;
+}
+.change strong {
+  font: 550 12px "Inter Variable";
+  letter-spacing: 0;
+  width: 90px;
+  flex: none;
+}
+@media (max-width: 1100px) {
+  .metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+  .compare > div {
+    padding: 12px;
+  }
+}
+@media (max-width: 900px) {
+  .compare {
+    display: block;
+  }
+  .revisions {
+    width: 100%;
+    max-height: 200px;
+    margin-bottom: 12px;
+  }
+  .change {
+    display: block;
+  }
+  .change strong {
+    margin-bottom: 5px;
+  }
+  main:has(.history) {
+    max-height: none;
+  }
+}
