@@ -291,3 +291,43 @@ node .agents/skills/gameatlas-discover/scripts/validate.mjs .gameatlas/knowledge
 ```
 
 For Claude Code substitute `.claude` for `.agents`. The validator runs locally and checks the schema, cross-references, source paths, line ranges and JSON Pointers. Evidence files must be regular files inside the project, at most 16 MiB each, outside hidden folders and accessible without symlinks. Line and pointer checks require UTF-8. A valid location cannot prove that the interpretation is correct or that a feature works in gameplay.
+
+### Multi-stage project analysis
+
+Install the current skill as described above. If you have an older copy, move that skill directory aside before reinstalling. Leave your existing knowledge document in place. Ask Codex to run a scoped review, for example
+
+```text
+$gameatlas-discover Map the main progression path and the systems that affect it.
+Review one system at a time, trace cross-system effects and report coverage.
+Resume existing work if the project and scope match.
+```
+
+In Claude Code replace `$gameatlas-discover` with `/gameatlas-discover`. Both agents use the same [review procedure](../skills/gameatlas-discover/references/analysis.md). Work with one agent at a time. The agent explores the project and decides which sources to inspect. A local helper computes coverage and checks evidence without launching another model.
+
+The working directory is `.gameatlas/analysis/` under the game root.
+
+| File | Purpose |
+| --- | --- |
+| `plan.json` | Project ID, scope, planned system IDs, source files and gaps |
+| `draft.json` | Complete v1 candidate, including preserved entries outside the current scope |
+| `coverage.json` | Last saved checkpoints, progress counts, next step and cross-system findings |
+
+Once a plan and draft exist, inspect current progress from the game root without changing any files.
+
+```sh
+node .agents/skills/gameatlas-discover/scripts/validate.mjs analyze status
+```
+
+Use the equivalent `.claude` path for Claude Code. The helper also accepts the following actions in place of `status`.
+
+| Action | When to run it |
+| --- | --- |
+| `review <system-id>` | After inspecting every planned and cited file for this system and correcting its draft records |
+| `links` | After all planned systems are reviewed and the agent has investigated interactions across systems |
+| `finish` | After checking the draft and remaining gaps. This validates the current checkpoints and records completion. |
+
+**Reading coverage.** The denominator is the review plan. Each system includes its declared files and evidence cited by its entities and internal relationships. A shared file counts once and requires current reviews for all planned systems using it. Cross-system relationship citations are checked in the link pass. Unplanned systems and declared gaps remain visible. Review checkpoints record the agent's assessment. They cannot certify that every game mechanic was found.
+
+**Reading connections.** The report separates explicit directed links, conditions referring to other systems, and shared evidence files. Follow each condition path back into the original expression to check alternatives and exclusions. Shared files suggest where to look. Only the agent adds supported facts to the draft.
+
+**Resuming.** Ask the agent to resume from `status` after an interruption. This recalculates progress from current files. A source change can make one or more system reviews stale. Changes to the draft, plan or evidence invalidate the link review. Missing files and invalid citations must be corrected before completion. New files outside the declared and cited inputs require a new exploration pass. The helper never overwrites `.gameatlas/knowledge.json`. The agent delivers the reviewed draft separately after final validation.
