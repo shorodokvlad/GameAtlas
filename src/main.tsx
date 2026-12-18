@@ -1,3 +1,5 @@
+import { Overview, remember, type Project } from "./Overview.tsx";
+import { LayoutDashboard } from "lucide-react";
 import { GDScriptView } from "./GDScriptView.tsx";
 import { AssetLab } from "./AssetLab.tsx";
 import { Images } from "lucide-react";
@@ -140,17 +142,26 @@ function App() {
   const [recent, setRecent] = useState<string[]>([]);
   const [stored, setStored] = useState<Saved>();
   const [gitStatus, status] = useState("");
+  const portfolio = useRef(new Map<Folder, Project>());
+  const serial = useRef(0);
+  const sessions = useRef(new WeakMap<Folder, Session>());
   const tick = useRef(-1);
   const lock = useRef(false);
   const engine = index?.engine ?? "Unity";
   const unity = engine === "Unity";
-  async function load(open = false, auto = false, root?: string) {
+  async function load(
+    open = false,
+    auto = false,
+    root?: string,
+    project?: Project,
+    stay = false,
+  ) {
     if (lock.current) return;
     lock.current = true;
     if (!auto) B(true);
     try {
       const target = open
-        ? await (desktop ? nativeFolder(root) : choose())
+        ? (project?.folder ?? (await (desktop ? nativeFolder(root) : choose())))
         : folder;
       const files = await target.files();
       if (!files.length && target !== demo)
@@ -184,13 +195,30 @@ function App() {
         setRecent(library);
         tick.current = -1;
       }
+      const summary = remember(target, next);
+      if (!target.root) {
+        const id = portfolio.current.get(target)?.id ?? ++serial.current;
+        portfolio.current.delete(target);
+        portfolio.current.set(target, {
+          folder: target,
+          id,
+          name: target.name,
+          summary,
+        });
+        if (portfolio.current.size > 6)
+          portfolio.current.delete(portfolio.current.keys().next().value!);
+      }
       F(target);
       I(next);
-      if (open || next.engine !== index?.engine) {
-        if (!target.root) save({ local: [] });
+      if (open || (index && next.engine !== index.engine)) {
+        if (!target.root) {
+          sessions.current.set(folder, session);
+          save(sessions.current.get(target) ?? { local: [] });
+        }
         setLocation("");
         P("");
         filter("All assets");
+        if (stay) V("Overview");
       }
     } catch (e) {
       if (!(e instanceof DOMException && e.name === "AbortError")) E(String(e));
@@ -377,6 +405,7 @@ function App() {
           </section>
           <label>Workspace</label>
           {[
+            "Overview",
             "Library",
             "Production",
             "Game content",
@@ -404,6 +433,7 @@ function App() {
             )
               return null;
             const Icon = [
+              LayoutDashboard,
               Boxes,
               Columns3,
               Gamepad2,
@@ -484,7 +514,34 @@ function App() {
                   : null}
             </small>
           </h1>
-          {page === "GDScript" && index ? (
+          {page === "Overview" && index ? (
+            <Overview
+              key={folder.root ?? portfolio.current.get(folder)?.id}
+              folder={folder}
+              index={index}
+              session={session}
+              git={unity ? (stored?.git ?? []) : []}
+              go={(v) => {
+                linkTask("");
+                V(v);
+              }}
+              filter={filter}
+              open={(p) => {
+                follow(p);
+                V("Library");
+              }}
+              projects={
+                folder.root
+                  ? recent.map((root) => ({
+                      root,
+                      name: root.split("/").pop()!,
+                    }))
+                  : [...portfolio.current.values()].reverse()
+              }
+              switchTo={(p) => void load(true, false, p.root, p, true)}
+              add={() => void load(true, false, undefined, undefined, true)}
+            />
+          ) : page === "GDScript" && index ? (
             <GDScriptView
               assets={index.assets}
               open={(p) => {
@@ -738,6 +795,7 @@ function App() {
           )}
         </main>
         {current &&
+          page !== "Overview" &&
           page !== "Playtests" &&
           page !== "GDScript" &&
           page !== "Gameplay analysis" &&

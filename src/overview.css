@@ -1,0 +1,243 @@
+.ov {
+  max-width: 1220px;
+  overflow-wrap: anywhere;
+}
+.ovHead,
+.ovSettings,
+.ovLine,
+.ovLink,
+.ovMilestone span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ovHead {
+  margin-bottom: 16px;
+}
+.ovHead h2,
+.ovHead h3 {
+  margin: 0;
+}
+.ovHead h3 {
+  margin-right: auto;
+  font-size: 16px;
+}
+.ovHead button,
+.ovSettings button,
+.ovHead select {
+  border: 1px solid #394251;
+  background: #202733;
+  border-radius: 8px;
+  padding: 8px 11px;
+  font: inherit;
+  color: inherit;
+  max-width: 100%;
+}
+.ov > .ovHead button {
+  margin-left: auto;
+}
+.ov small,
+.ov p,
+.ov summary {
+  color: #adb8cb;
+  line-height: 1.55;
+}
+.ov summary {
+  cursor: pointer;
+  margin: 14px 0;
+}
+.ovSettings {
+  margin: 12px 0;
+  padding: 14px;
+}
+.ovSettings label {
+  margin: 0;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  text-transform: none;
+  font-size: 13px;
+  letter-spacing: normal;
+}
+.ovSettings input {
+  accent-color: var(--green);
+}
+.ovStats,
+.ovGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+}
+.ovStats button,
+.ov section {
+  background: #191e28;
+  border: 1px solid #303541;
+  border-radius: 13px;
+  padding: 19px;
+  min-width: 0;
+}
+.ovStats button {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 7px;
+  align-items: center;
+  color: #cfd9ec;
+  text-align: left;
+}
+.ovStats svg {
+  color: var(--green);
+}
+.ovStats b,
+.ovStats small {
+  grid-column: span 2;
+}
+.ovStats b {
+  font:
+    700 29px "Space Grotesk Variable",
+    sans-serif;
+  color: white;
+}
+.ovStats button:first-child {
+  background: #17312f;
+  border-color: #345d56;
+}
+.ovStats button:first-child b,
+.ovLink {
+  color: var(--green);
+}
+.ovGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.ovGrid section:last-child:nth-child(odd) {
+  grid-column: 1/-1;
+}
+.ov button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.ov button:enabled:hover {
+  color: var(--green);
+  border-color: #6bdaba;
+}
+.ov button:focus-visible,
+.ov select:focus-visible {
+  outline: 2px solid var(--green);
+}
+.ovLine,
+.ovMilestone,
+.ovType {
+  width: 100%;
+  text-align: left;
+  justify-content: space-between;
+  border-top: 1px solid #303646;
+  border-radius: 0;
+  padding: 11px 0;
+}
+.ovLine span {
+  min-width: 0;
+}
+.ovLine small {
+  font-size: 12px;
+}
+.ovLine:disabled {
+  opacity: 0.85;
+}
+.ovMilestone {
+  display: block;
+}
+.ovMilestone span {
+  justify-content: space-between;
+}
+.ovMilestone progress {
+  margin: 10px 0 6px;
+}
+.ov progress {
+  width: 100%;
+  height: 8px;
+  appearance: none;
+  border: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #323b4d;
+}
+.ov progress::-webkit-progress-bar {
+  background: #323b4d;
+}
+.ov progress::-webkit-progress-value {
+  background: var(--green);
+  border-radius: 8px;
+}
+.ovType progress::-webkit-progress-value {
+  background: #ae98ff;
+}
+.ovType {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr) 40px;
+  gap: 14px;
+  padding: 8px 0;
+  align-items: center;
+}
+.ov small.ovAlert {
+  color: #ffc191;
+}
+.ovLink {
+  margin-top: 12px;
+}
+.ovChart {
+  display: flex;
+  align-items: end;
+  gap: 6px;
+  overflow: auto;
+  background: repeating-linear-gradient(
+    0deg,
+    #222936 0 1px,
+    transparent 1px 28px
+  );
+}
+.ovChart button {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 42px;
+}
+.ovChart i {
+  display: block;
+  background: #8278c8;
+  width: 70%;
+  max-width: 100px;
+  border-radius: 5px 5px 0 0;
+}
+.ovChart [aria-pressed="true"] i {
+  background: var(--green);
+}
+.ovChart small {
+  font-size: 11px;
+}
+@media (max-width: 980px) {
+  .ovStats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ovGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 530px) {
+  .ovStats button,
+  .ov section {
+    padding: 12px;
+  }
+  .ovStats {
+    gap: 7px;
+  }
+  .ovStats button {
+    font-size: 11px;
+  }
+  .ovStats b {
+    font-size: 23px;
+  }
+}

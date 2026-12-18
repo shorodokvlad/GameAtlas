@@ -78,6 +78,9 @@ test("desktop bridge restores the selected project, watches assets and isolates 
   await expect(page.locator(".task")).toHaveCount(0);
   await history.click();
   await expect(page.getByText(/Capture your first snapshot/)).toBeVisible();
+  await page.locator("nav").getByText("Overview", { exact: true }).click();
+  await page.locator(".ovLine").filter({ hasText: "/games/A" }).click();
+  await expect(page.locator(".ovStats")).toContainText("0 of 1 complete");
   await page.reload();
   await expect(page.locator("nav section b")).toHaveText("A");
   await design.click();
