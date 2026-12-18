@@ -12,6 +12,7 @@ try {
     });
     for (const [view, file] of Object.entries({
       Library: "preview",
+      Overview: "overview",
       Production: "production",
       "Project graph": "architecture",
       "Game content": "content",

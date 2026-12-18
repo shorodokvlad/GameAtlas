@@ -38,6 +38,7 @@ Choose **Open project** and select the folder containing Unity’s `Assets/`, Go
 
 | Question | Where to look |
 | --- | --- |
+| What needs attention today? | [Overview](docs/guide.md#overview) combines project health, milestones, file changes and a recent-project switcher. |
 | What is left for the next release? | [Production](docs/guide.md#production) tracks tasks, linked assets, feature progress and milestones. |
 | How could a change affect the game? | [Project graph](docs/guide.md#project-graph) groups assets, searches relationships and traces potential impact across scenes and C# scripts. |
 | What is loaded in the Editor right now? | [Unity Editor](docs/guide.md#unity-editor) shows live scene objects, serialized fields and missing components with the optional [Unity package](unity/). |

@@ -223,6 +223,37 @@ Open **Design document** to browse the current catalog. Write the game's premise
 - Desktop edits are stored locally in the app's webview storage by absolute project path. The demo has its own local storage. Browser-selected project edits last only for the open session. Export before reloading or switching projects.
 - **Export Markdown** includes the project overview and every current profile regardless of search or status filters. Development notes are excluded unless you tick **Include development notes**. Review relative paths and descriptions before sharing the file. The Markdown file is a readable export and cannot restore editor state.
 
+## Overview
+
+![Emberfall health score, milestones and interactive file changes](overview.png)
+
+Open **Overview** from the sidebar. The four summary cards lead to the scan report, production plan, asset library and script list. Asset totals include scripts. Sizes are source file sizes on disk. Task progress counts completed tasks across the whole plan.
+
+Choose **Customize** to hide or show widgets. Use the arrow buttons to reorder visible widgets. **Restore defaults** brings back all five. Layout preferences are shared across projects on this device and saved separately in the browser and Mac app.
+
+### Health score
+
+The score starts at 100 and measures scan findings and scheduling risk. It cannot certify release readiness. Open **How health is scored** for the current deductions.
+
+| Finding | Points deducted per finding | Maximum deduction |
+| --- | ---: | ---: |
+| Unresolved reference | 5 | 40 |
+| Scan warning | 2 | 20 |
+| Overdue unfinished task | 5 | 25 |
+| Past-due unreleased milestone | 5 | 15 |
+
+Deadlines use the local calendar. A task due today becomes overdue tomorrow. Projects without indexed assets, unreadable plans and Unreal inventories show N/A. A score of 100 only means the available checks found no deductions.
+
+### Working with widgets
+
+- **Milestones** shows the first five releases, prioritizing unreleased work by target date. Open Production to edit tasks and deadlines.
+- **Activity** compares up to 12 adjacent pairs of snapshots or commits. Select a bar to see up to four changed files. Use Development history for the complete comparison. Capture a snapshot there to compare the current files with a baseline. Git activity requires two indexed commits in a desktop Unity project.
+- **Needs attention** lists unresolved links, late work and scan warnings. Select a row to inspect the file or open the relevant workspace.
+- **Asset types** filters the library by file category.
+- **Projects** shows engine, asset and script totals from the last scan. Select a project to reopen it. The Mac app remembers totals and the scan time locally by project path. Only the active project refreshes automatically.
+
+In the browser, up to six recently opened folders, including the demo, stay in memory in the current tab. Each folder selection has its own session, even when names match. Select a recent entry to return to its session. A folder selected through a file input retains the original snapshot. Reselect it for fresh files. Export work before switching, evicting an older entry or reloading the tab.
+
 ## Production
 
 ![Emberfall production board with deadlines, priorities and linked Unity assets](production.png)
