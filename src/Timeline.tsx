@@ -69,7 +69,8 @@ export function Timeline({
   save: (s: Session) => void;
 }) {
   const [mode, setMode] = useState<"git" | "local">("local");
-  const git = mode === "git" && native;
+  const unity = index.engine === "Unity";
+  const git = unity && mode === "git" && native;
   const [error, E] = useState("");
   const file = useRef<HTMLInputElement>(null);
   const history = useMemo(
@@ -107,7 +108,7 @@ export function Timeline({
   }
   return (
     <div className="history">
-      {native && !session.external && (
+      {unity && native && !session.external && (
         <div className="nativeHistory">
           <button aria-pressed={!git} onClick={() => setMode("local")}>
             Snapshots
@@ -168,7 +169,7 @@ export function Timeline({
               ? "Emberfall sample history"
               : "Local session. Export before reloading or switching projects to keep snapshots."}
       </p>
-      {!native && (
+      {unity && !native && (
         <details>
           <summary>Load Git commits</summary>Run{" "}
           <code>npm run history -- "/path/to/Unity project"</code> in the

@@ -214,12 +214,12 @@ export function ArchitectureView({
       return overview.categories.get(p) + " / " + model.graph.get(p)!.kind;
     if (mode === "References") {
       const symbol = model.inferred.get(path)?.get(p);
-      return symbol ? "Inferred C# type " + symbol : "Unity reference";
+      return symbol ? "Inferred C# type " + symbol : "File reference";
     }
     const r = routes.get(p)!;
     const symbol = model.inferred.get(p)?.get(r.via);
     return (
-      (r.inferred ? "Inferred" : "Unity") +
+      (r.inferred ? "Inferred" : "File") +
       (symbol ? " (" + symbol + ")" : "") +
       (r.depth === 1
         ? " / Direct"
@@ -262,7 +262,7 @@ export function ArchitectureView({
         <div>
           <div className="archLegend">
             <small>{assets.size} assets</small>
-            <small>{model.edges.length - guesses} Unity links</small>
+            <small>{model.edges.length - guesses} file links</small>
             {hints && (
               <small>
                 {result ? plural(guesses, "inferred link") : "Reading scripts…"}
@@ -387,7 +387,7 @@ export function ArchitectureView({
                   <small>
                     {edge.symbol
                       ? "Inferred C# type " + edge.symbol
-                      : "Unity reference"}
+                      : "File reference"}
                   </small>
                   <button
                     title={edge.source}

@@ -53,7 +53,7 @@ export function WorldView({
     S("");
     L(48);
   }
-  if (!selected) return <p>No Unity scenes found under Assets.</p>;
+  if (!selected) return <p>No scenes found in this project.</p>;
   const { scene } = selected;
   const columns = Math.max(2, Math.ceil(Math.sqrt(scenes.length)));
   const nodes = scenes.map(({ scene: s }, i) => ({

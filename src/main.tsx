@@ -1,3 +1,4 @@
+import { GDScriptView } from "./GDScriptView.tsx";
 import { AssetLab } from "./AssetLab.tsx";
 import { Images } from "lucide-react";
 import { Blueprints } from "./Blueprints.tsx";
@@ -141,6 +142,8 @@ function App() {
   const [gitStatus, status] = useState("");
   const tick = useRef(-1);
   const lock = useRef(false);
+  const engine = index?.engine ?? "Unity";
+  const unity = engine === "Unity";
   async function load(open = false, auto = false, root?: string) {
     if (lock.current) return;
     lock.current = true;
@@ -151,14 +154,13 @@ function App() {
         : folder;
       const files = await target.files();
       if (!files.length && target !== demo)
-        throw Error(
-          "Choose a Unity project root containing Assets and ProjectSettings.",
-        );
+        throw Error("Choose a Unity, Godot or Unreal project root.");
       const next = await scan(files, auto ? index : undefined);
       E("");
       if (
         auto &&
         index &&
+        next.engine === index.engine &&
         next.cache.size === index.cache.size &&
         next.assets.size === index.assets.size &&
         next.version === index.version &&
@@ -184,7 +186,7 @@ function App() {
       }
       F(target);
       I(next);
-      if (open) {
+      if (open || next.engine !== index?.engine) {
         if (!target.root) save({ local: [] });
         setLocation("");
         P("");
@@ -235,7 +237,7 @@ function App() {
   }, [folder, index]);
   useEffect(() => {
     const root = folder.root;
-    if (!root || !stored) return;
+    if (!root || !stored || !unity) return;
     let active = true,
       running = false;
     async function sync() {
@@ -264,7 +266,7 @@ function App() {
       active = false;
       clearInterval(timer);
     };
-  }, [folder.root, stored?.log]);
+  }, [folder.root, stored?.log, unity]);
   useEffect(() => {
     if (folder.root && stored)
       persist(folder.root, { ...stored, local: session.local }).catch((e) =>
@@ -367,7 +369,9 @@ function App() {
             <Mountain />
             <div>
               <b>{folder.name}</b>
-              <small>Unity {index?.version}</small>
+              <small>
+                {engine} {index?.version}
+              </small>
             </div>
             {folder === demo && <em>DEMO</em>}
           </section>
@@ -376,7 +380,7 @@ function App() {
             "Library",
             "Production",
             "Game content",
-            "Gameplay analysis",
+            engine === "Godot" ? "GDScript" : "Gameplay analysis",
             "Playtests",
             "Asset lab",
             "Blueprints",
@@ -389,6 +393,16 @@ function App() {
             "Project health",
             "Scan report",
           ].map((v, i) => {
+            if (
+              !unity &&
+              [
+                "Unity Editor",
+                "Gameplay analysis",
+                "Playtests",
+                "Project health",
+              ].includes(v)
+            )
+              return null;
             const Icon = [
               Boxes,
               Columns3,
@@ -470,7 +484,15 @@ function App() {
                   : null}
             </small>
           </h1>
-          {page === "Gameplay analysis" && index ? (
+          {page === "GDScript" && index ? (
+            <GDScriptView
+              assets={index.assets}
+              open={(p) => {
+                follow(p);
+                V("Library");
+              }}
+            />
+          ) : page === "Gameplay analysis" && index ? (
             <GameplayView
               assets={index.assets}
               project={folder.name}
@@ -510,7 +532,7 @@ function App() {
               assets={index.assets}
               initial={path}
               root={folder.root}
-              log={stored?.log ?? ""}
+              log={unity ? (stored?.log ?? "") : ""}
               open={(p) => {
                 follow(p);
                 V("Library");
@@ -578,7 +600,13 @@ function App() {
                 <p key={i}>{w}</p>
               ))}
               <h3>Unresolved references</h3>
-              <p>These may point to packages outside Assets.</p>
+              <p>
+                {unity
+                  ? "These may point to packages outside Assets."
+                  : engine === "Godot"
+                    ? "Literal targets missing from indexed resources. Dynamic paths and binary resources are not resolved."
+                    : "Unreal binary package dependencies are not inspected."}
+              </p>
               {all
                 .filter((a) => a.unknown.length)
                 .map((a) => (
@@ -711,6 +739,7 @@ function App() {
         </main>
         {current &&
           page !== "Playtests" &&
+          page !== "GDScript" &&
           page !== "Gameplay analysis" &&
           page !== "Unity Editor" &&
           page !== "Project graph" &&
@@ -730,7 +759,7 @@ function App() {
               <Preview a={entries.get(current.path)?.image ?? current} />
               <h2>{nameOf(current.path)}</h2>
               <p>{current.path}</p>
-              {folder.root && (
+              {unity && folder.root && (
                 <AssetSelection root={folder.root} path={current.path} />
               )}
               <button
@@ -774,11 +803,38 @@ function App() {
                     : (current.size / 1024).toFixed(1) + " KB"}
                 </b>
               </div>
-              <p>
-                GUID
-                <br />
-                {current.guid ?? "Unavailable"}
-              </p>
+              {unity ? (
+                <p>
+                  GUID
+                  <br />
+                  {current.guid ?? "Unavailable"}
+                </p>
+              ) : (
+                <>
+                  <p>
+                    {engine === "Godot" ? "res://" : ""}
+                    {current.path}
+                  </p>
+                  {engine === "Unreal" && (
+                    <p>
+                      File inventory only. Unreal package references are
+                      unavailable.
+                    </p>
+                  )}
+                  {current.declarations && (
+                    <details open>
+                      <summary>
+                        GDScript ({current.declarations.length})
+                      </summary>
+                      {current.declarations.slice(0, 60).map((d) => (
+                        <p key={d.line}>
+                          {d.kind} {d.name} / line {d.line}
+                        </p>
+                      ))}
+                    </details>
+                  )}
+                </>
+              )}
               <hr />
               <label>Used by ({current.usedBy.length})</label>
               {links(current.usedBy)}

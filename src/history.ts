@@ -1,3 +1,4 @@
+import { safeRelative } from "./engines.ts";
 import { identify } from "./content.ts";
 import { inventory, scenesIn } from "./world.ts";
 import type { Asset } from "./indexer.ts";
@@ -89,7 +90,7 @@ export function readHistory(text: string): Snapshot[] {
           (f) =>
             f &&
             typeof f.path === "string" &&
-            f.path.startsWith("Assets/") &&
+            safeRelative(f.path) &&
             typeof f.stamp === "string" &&
             typeof f.category === "string" &&
             Array.isArray(f.locations) &&

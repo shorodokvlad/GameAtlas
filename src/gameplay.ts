@@ -110,7 +110,7 @@ export async function inspectGameplay(
   signal?: AbortSignal,
 ) {
   const files = [...assets.values()].filter(
-    (a) => a.kind === "Scripts" || /\.(asset|prefab)$/i.test(a.path),
+    (a) => /\.cs$/i.test(a.path) || /\.(asset|prefab)$/i.test(a.path),
   );
   const results: Finding[] = [],
     steps: Step[] = [],

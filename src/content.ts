@@ -44,8 +44,7 @@ function stem(path: string) {
     .replace(/\.[^.]+$/, "");
 }
 export function identify(a: Asset, assets: Map<string, Asset>) {
-  if (a.kind === "Scenes")
-    return { group: "Locations", reason: "Unity scene file" };
+  if (a.kind === "Scenes") return { group: "Locations", reason: "Scene file" };
   const folders = a.path.split("/").slice(1, -1).reverse();
   for (const folder of folders) {
     const hit = match(folder);

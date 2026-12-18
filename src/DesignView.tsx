@@ -268,9 +268,9 @@ export function DesignView({
             )
           ) : (
             <p>
-              Profiles are generated from the Unity catalog. Status is assigned
-              manually. Markdown includes the full catalog regardless of
-              filters.
+              Profiles are generated from the project catalog. Status is
+              assigned manually. Markdown includes the full catalog regardless
+              of filters.
             </p>
           )}
         </article>

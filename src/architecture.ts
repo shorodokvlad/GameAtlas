@@ -26,7 +26,9 @@ export async function inspectScripts(
   assets: Map<string, Asset>,
   signal?: AbortSignal,
 ): Promise<Scripts> {
-  const scripts = [...assets.values()].filter((a) => a.kind === "Scripts");
+  const scripts = [...assets.values()].filter(
+    (a) => a.kind === "Scripts" && /\.cs$/i.test(a.path),
+  );
   const files = new Map<string, Script>(),
     skipped: string[] = [];
   let cursor = 0;

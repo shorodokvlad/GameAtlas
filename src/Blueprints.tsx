@@ -538,7 +538,7 @@ export function Blueprints({
             )}
             <h3>Implementation</h3>
             <label>
-              Unity asset
+              Project asset
               <select
                 value={item.asset}
                 onChange={(e) => edit({ asset: e.target.value, field: "" })}

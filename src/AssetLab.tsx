@@ -305,7 +305,7 @@ function Sprite({
             {w > 2048 || h > 2048
               ? "Check the maximum import size and platform compression. "
               : ""}
-            Estimates use source dimensions. Unity settings can change memory
+            Estimates use source dimensions. Import settings can change memory
             use.
           </small>
         </section>

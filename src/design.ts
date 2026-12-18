@@ -82,7 +82,7 @@ export function markdown(
     "# " + escapeText(project) + " — Game design",
     "",
     entries.length +
-      " catalog entries. Categories are inferred from Unity assets. Implementation status is assigned manually.",
+      " catalog entries. Categories are inferred from project assets. Implementation status is assigned manually.",
     "",
   ];
   function prose(n: Note) {
