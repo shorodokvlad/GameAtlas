@@ -140,6 +140,26 @@ Open **Project health** and select a card. Click a file to explore its dependenc
 - **Unresolved** lists each unknown GUID and its source. Leftover file metadata can supply a candidate missing path. Packages and duplicate identifiers can also cause unresolved links. The demo has an intentional missing badge.
 - **Possibly unused** lists uniquely identified media, materials and prefabs with no indexed incoming links. It skips common special folders including Resources, Editor and StreamingAssets. Inspect runtime loading, Addressables and scan warnings before acting on any candidate. No files are removed.
 
+## Asset lab
+
+![Emberfall crystal animation and estimated texture memory](assets.png)
+
+Open **Asset lab** in Emberfall. Select **Crystal.png**, press **Play**, adjust the frame rate or pause and step through the six frames. Select **Chime.wav** for audio controls and a peak waveform of the first channel.
+
+### Sprite previews and revisions
+
+GameAtlas reads supported sprite rectangles from Unity's multiple-sprite metadata in file order. Without usable rectangles, an integer aspect ratio up to 64 suggests a strip of square frames. A wide background can look like a strip. Set **Columns** and **Rows** to 1 for the whole image, or specify an evenly divided grid of up to 512 cells. **Auto** restores detection. Frame order and timing are preview settings and may differ from Unity animation clips.
+
+Under **Compare revisions**, choose an earlier local image to see both versions and their dimensions side by side. The Mac app also offers recent local Git commits affecting Assets. It looks up the current path at that commit, so use a local file for renamed assets. History snapshots alone contain no image bytes.
+
+### Auditing a project
+
+Choose **Audit assets** to check indexed files on demand. The audit ranks the five largest decoded textures by estimated RGBA32 memory. This uses four bytes per pixel at source resolution. The individual preview also adds up a full mip chain. Review import size and compression for large textures and confirm actual use with the target platform's profiler.
+
+Duplicate detection checks nonempty, equal-size files with SHA-256. In Emberfall the two chimes match. Open a result in the library and check references and import settings before deciding whether to consolidate files. GameAtlas leaves the project unchanged.
+
+The preview and audit limit is 16 MiB per source file. Format support depends on the browser or desktop webview. Review **Skipped files** for incomplete measurements. An unsupported image can still match another file by hash.
+
 ## Blueprints
 
 ![Emberfall skill prerequisites and inspector](blueprints.png)

@@ -48,6 +48,7 @@ To explore your game, choose **Open project** and select the Unity root containi
 | What does each scene reference? | [World explorer](docs/guide.md#world-explorer) maps scenes and their inventories. |
 | What changed since the last milestone? | [Development history](docs/guide.md#development-history) compares Git revisions or snapshots by scene and category. |
 | Which files need review? | [Project health](docs/guide.md#project-health) highlights unresolved references, possible unused assets and circular prerequisites. |
+| Which files use the most texture memory or share identical content? | [Asset lab](docs/guide.md#asset-lab) estimates texture sizes, checks duplicates and previews sprites, audio and image revisions. |
 | How do planned skills, quests and rewards compare with Unity? | [Blueprints](docs/guide.md#blueprints) lets you draw branches, price recipes and tune progression curves. |
 | What have we designed and implemented? | [Design document](docs/guide.md#design-document) combines generated profiles with your descriptions, notes and statuses. |
 

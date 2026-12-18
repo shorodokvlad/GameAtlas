@@ -15,6 +15,7 @@ try {
       Production: "production",
       "Project graph": "architecture",
       "Game content": "content",
+      "Asset lab": "assets",
       Blueprints: "blueprints",
       Playtests: "playtests",
       "Gameplay analysis": "gameplay",
@@ -31,6 +32,7 @@ try {
           .locator("nav")
           .getByRole("button", { name: view, exact: true })
           .click();
+      if (file === "assets") await page.getByText("Frame 1 of 6").waitFor();
       if (file === "blueprints")
         await page.locator(".react-flow__edge-path").first().waitFor();
       if (file === "gameplay") {
