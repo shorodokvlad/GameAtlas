@@ -1,5 +1,7 @@
 import { knowledgeSchema, type Condition, type Property } from "./schema.ts";
 
+export const maxKnowledgeBytes = 4 * 1024 * 1024;
+
 type Path = (string | number)[];
 
 // Resolve references after indexing the complete project. Forward links and cycles are legal.
@@ -81,7 +83,7 @@ const document = knowledgeSchema.superRefine((data, ctx) => {
 
 // Bound nesting before recursive condition parsing. JSON.parse itself accepts deeper data.
 export function parseKnowledge(text: string) {
-  if (new TextEncoder().encode(text).length > 4 * 1024 * 1024)
+  if (new TextEncoder().encode(text).length > maxKnowledgeBytes)
     throw Error("Knowledge document exceeds 4 MiB");
   const value: unknown = JSON.parse(text);
   function guard(item: unknown, depth: number) {

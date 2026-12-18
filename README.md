@@ -82,6 +82,10 @@ GameAtlas reads project files locally. Scanning leaves your project files untouc
 
 The scanner resolves Unity GUIDs in supported text files. Binary serialization, files over 8 MiB, packages and runtime loading can leave gaps. **Review an asset in Unity before deleting it**, even when GameAtlas finds no references.
 
+## Game knowledge format
+
+The [version 1 schema](schemas/game-knowledge.v1.json) describes game systems and their rules using each project’s own vocabulary. See [examples and validation](docs/guide.md#game-knowledge-format) for the developer workflow.
+
 ## Contributing
 
 Start with the [project rules](AGENTS.md). Use the synthetic Emberfall demo or a small reproducible fixture for bug reports. Include your platform, engine version, steps to reproduce and expected behavior. Keep private project files out of issues and pull requests.

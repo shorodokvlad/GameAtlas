@@ -214,3 +214,29 @@ The optional [Editor package](../unity/README.md) connects Unity 6000.7 or later
 Run `npm run test:unity` on a Mac with a licensed Unity Editor. Set `UNITY_EDITOR` to override the default 6000.7.0f1 executable path. The command creates a disposable project under /private/tmp and prints its location. Its fixture intentionally creates broken references to verify diagnostics. The project and smoke.log remain there for inspection. Keep these fixtures out of your game.
 
 Run `CHROME=chrome UNITY_PREVIEW=docs/unity.png npx playwright test tests/unity.spec.ts` to regenerate the simulated connection screenshot. The Playwright test exercises the frontend separately from the native and Unity tests.
+
+## Game knowledge format
+
+Version 1 defines a single JSON document per project. It is a developer format. The dashboard does not yet read these files or discover game systems.
+
+Try the two synthetic examples from the GameAtlas checkout after installing dependencies.
+
+```sh
+npm run validate:knowledge -- docs/examples/workshop.json docs/examples/rhythm.json
+```
+
+The command reads each file independently and exits with a nonzero status if any fail. It accepts documents up to 4 MiB with at most 64 nesting levels. It checks structure and internal consistency. It cannot verify whether a cited file exists, whether a rule matches the code or whether the game behaves as described.
+
+### Reading a document
+
+- **Project and systems** give the game and its groups stable IDs and display names. Version 1 requires at least one system. IDs are case-sensitive and unique within each collection across the project. Use up to 128 ASCII letters, digits, underscores, periods, colons or hyphens, beginning with a letter or digit. Keep IDs stable across display name changes.
+- **Entities** belong to a system by ID. The project supplies each entity’s type. **Relationships** connect entity IDs from source to target, including across systems. Their types describe the direction. Feedback loops and forward references are allowed.
+- **Properties** on entities and relationships have a unique name within their owner, a string, finite number or boolean value, and an optional unit. A value represents a documented fact or initial state. For runtime state, document the starting value in the source and explain its meaning in the description.
+- **Conditions** in `when` describe when an entity applies or a relationship holds. A comparison names an entity, one of its declared properties, an operator and a value of the same type. Use `==` and `!=` for all types. Only numbers support `<`, `<=`, `>` and `>=`. Use the referenced property's unit. Combine conditions with nonempty `all` or `any` arrays and negate one condition with `not`. The validator checks the rule without evaluating it against a save.
+- **Evidence** is required for every entity and relationship. Properties inherit their owner's evidence unless they supply their own. Cite a project-relative file with forward slashes and optionally a one-based line or JSON Pointer. Use `observed` for a fact directly present in the source. Use `inferred` with a reason when interpreting indirect evidence. Neither label implies gameplay verification.
+
+In [Tin Town](examples/workshop.json), upgrading the forge to tier 2 makes the annex available for purchase. The 450-token price is a separate fact. In [Encore](examples/rhythm.json), an effect requires a sufficient combo or practice mode, and muting suppresses it in either case. Both files use the same schema.
+
+### Maintaining the contract
+
+Edit [the TypeScript model](../src/knowledge/schema.ts) and run `npm run schema` to regenerate the [Draft 2020-12 JSON Schema](../schemas/game-knowledge.v1.json). Use [parseKnowledge](../src/knowledge/validate.ts) for full validation. JSON Schema alone checks the structure. The parser also rejects duplicate IDs, missing targets and incompatible comparisons. Run `npm test` to check the published schema against the source and exercise both examples. Introduce a new version for breaking changes.
