@@ -1,3 +1,6 @@
+import { parseKnowledge } from "../src/knowledge/validate.ts";
+import { ZodError } from "zod";
+
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -53,4 +56,69 @@ test("reject unknown versions, extra fields, empty rules and unsupported evidenc
     link.evidence = evidence;
     invalid();
   }
+});
+
+test("resolve cross-system links regardless of order and allow feedback loops", () => {
+  const data = workshop();
+  data.entities.reverse();
+  data.relationships.push({
+    ...data.relationships[0],
+    id: "return",
+    type: "feeds",
+    from: "annex",
+    to: "forge",
+  });
+  for (const example of [data, rhythm()])
+    assert.deepEqual(parseKnowledge(JSON.stringify(example)), example);
+});
+test("report exact paths for broken references and duplicate records", () => {
+  const data = workshop();
+  data.systems.push(data.systems[0]);
+  data.entities.push(data.entities[0]);
+  data.entities[1].system = "missing";
+  data.entities[1].properties.push(data.entities[1].properties[0]);
+  data.relationships.push({
+    ...data.relationships[0],
+    from: "missing",
+    to: "missing",
+  });
+  data.relationships[0].when.entity = "missing";
+  assert.throws(
+    () => parseKnowledge(JSON.stringify(data)),
+    (e: unknown) => {
+      assert.ok(e instanceof ZodError);
+      const paths = e.issues.map((i) => i.path.join("."));
+      for (const path of [
+        "systems.2.id",
+        "entities.2.id",
+        "entities.1.system",
+        "entities.1.properties.1.name",
+        "relationships.1.id",
+        "relationships.1.from",
+        "relationships.1.to",
+        "relationships.0.when.entity",
+      ])
+        assert.ok(paths.includes(path), path);
+      return true;
+    },
+  );
+});
+test("nested comparisons must use a declared property of the right type", () => {
+  for (const patch of [
+    { property: "missing" },
+    { operator: ">" },
+    { value: 1 },
+  ]) {
+    const data = rhythm();
+    Object.assign(data.entities[1].when.all[1].not, patch);
+    assert.throws(() => parseKnowledge(JSON.stringify(data)), ZodError);
+  }
+});
+test("reject excessive input and invalid JSON before recursive validation", () => {
+  assert.throws(() => parseKnowledge(" ".repeat(4194305)), /4 MiB/);
+  assert.throws(
+    () => parseKnowledge("[".repeat(200) + "0" + "]".repeat(200)),
+    /nesting/,
+  );
+  assert.throws(() => parseKnowledge("{"), SyntaxError);
 });
