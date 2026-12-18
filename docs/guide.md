@@ -273,6 +273,21 @@ Deadlines use the local calendar. A task due today becomes overdue tomorrow. Pro
 
 In the browser, up to six recently opened folders, including the demo, stay in memory in the current tab. Each folder selection has its own session, even when names match. Select a recent entry to return to its session. A folder selected through a file input retains the original snapshot. Reselect it for fresh files. Export work before switching, evicting an older entry or reloading the tab.
 
+## Team workspaces
+
+![Emberfall team assignments and asset feedback](team.png)
+
+One teammate starts the workspace. Everyone else joins from that person's export. Use a private shared folder or a separate Git repository to exchange files. GameAtlas leaves the game project and Git operations to you.
+
+1. Open **Team**, enter your name and choose **Create workspace**. This brings your existing production tasks and milestones into the workspace. Add teammates with **Add member** and choose **Export workspace**.
+2. On another device, open the matching game project with the same folder name. Back up any existing local tasks with **Export plan** in Production first. In Team, choose **Import workspace**, select the JSON file and check the project and counts. Select your name under **Join as**. **Join and replace plan** replaces the local plan on first join.
+3. Assign tasks in Team or edit **Assignee** in Production. Open an asset in Library and choose **Asset feedback** to leave a comment. Use **Resolve** or **Reopen** to track review work. **All assets** includes feedback for missing assets.
+4. Export your updates under a separate filename. Import a teammate's copy from the same workspace to review changes. Independent changes combine automatically. When two people edit the same record, choose **Keep local** or **Keep incoming** for the entire record. Check for deleted records and unscheduled tasks before choosing **Apply merge**. Export the merged copy for the rest of the team.
+
+The Mac app saves edits locally. In a browser-selected project, export before switching folders or reloading. Sharing is manual. **Editing as** selects a display name on this device. Names provide attribution without authentication or access controls.
+
+Keep workspace files private. They include member names, tasks, milestones, relative asset paths, comments and activity history, including labels from deleted tasks. Game assets, personal design notes and blueprints stay separate. Imports are limited to 16 MiB.
+
 ## Production
 
 ![Emberfall production board with deadlines, priorities and linked Unity assets](production.png)
@@ -286,7 +301,7 @@ Open **Production** to see deadlines, feature progress, release targets and proj
 5. Check **Overview** for feature completion. Progress counts Done tasks out of all assigned tasks. Design document statuses remain independent. Choose a feature to filter the board.
 6. In **Milestones**, choose **Mark released** once the milestone has tasks and all are Done. Adding unfinished work, reopening a task or emptying a release clears its released status. Deleting a milestone keeps the tasks as unscheduled work. Release status is local planning data and never publishes a build or creates Git tags.
 
-The Mac app saves plans locally by project path. The demo has separate local storage. In a browser-selected project, use **Export plan** before reloading or switching folders. Reopen the project, choose **Import plan**, check the counts and confirm replacement. The browser checks the project folder name. Verify the correct project when two folders have the same name. Exported JSON contains task descriptions and relative asset paths. Keep private plans out of public repositories.
+For a shared plan, use the [Team workspace](#team-workspaces) import and export controls. For individual plans, the Mac app saves plans locally by project path. The demo has separate local storage. In a browser-selected project, use **Export plan** before reloading or switching folders. Reopen the project, choose **Import plan**, check the counts and confirm replacement. The browser checks the project folder name. Verify the correct project when two folders have the same name. Exported JSON contains task descriptions and relative asset paths. Keep private plans out of public repositories.
 
 ## Project graph
 

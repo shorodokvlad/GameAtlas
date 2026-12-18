@@ -26,6 +26,7 @@ try {
       "Development history": "history",
       "Project health": "health",
       "Design document": "design",
+      Team: "team",
     })) {
       await page.goto("http://127.0.0.1:4397/", { waitUntil: "networkidle" });
       await page.locator("aside img").waitFor();
@@ -61,6 +62,24 @@ try {
         await page.getByRole("button", { name: "Board", exact: true }).click();
       if (file === "health")
         await page.getByText("Characters & enemies", { exact: true }).click();
+      if (file === "team") {
+        await page.getByLabel("Your name").fill("Alex");
+        await page.getByText("Create workspace").click();
+        await page.getByLabel("Member name").fill("Mira");
+        await page.getByText("Add member").click();
+        await page
+          .getByLabel("Assign Polish shield animation")
+          .selectOption("Mira");
+        await page
+          .getByLabel("Feedback asset")
+          .selectOption({ label: "Assets/Art/Sprites/Ash Knight.png" });
+        await page
+          .getByLabel("Feedback", { exact: true })
+          .fill(
+            "Keep the shield silhouette readable against the forest background.",
+          );
+        await page.getByText("Post comment").click();
+      }
       if (file === "design") {
         await page.locator(".chapters").getByText("Ash Knight").click();
         await page
