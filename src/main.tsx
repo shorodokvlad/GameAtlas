@@ -537,6 +537,7 @@ function App() {
             />
           ) : page === "Design document" && index ? (
             <DesignView
+              knowledge={index.knowledge}
               key={JSON.stringify([folder.root ?? folder.name, target?.seq])}
               initial={target?.hit.id}
               folder={folder}

@@ -1,0 +1,202 @@
+.knowledgeTabs,
+.kbBar,
+.kbBar label,
+.kbGrid label,
+.kbPair,
+.kbSource {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.knowledgeTabs {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 20px;
+}
+.knowledgeTabs button {
+  border-radius: 0;
+  color: var(--soft);
+  border-bottom: 2px solid transparent;
+  padding: 10px 16px;
+}
+.knowledgeTabs button[aria-pressed="true"] {
+  color: var(--green);
+  background: none;
+  border-color: currentColor;
+}
+.knowledge {
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  container-type: inline-size;
+}
+.knowledge small,
+.knowledge p,
+.knowledge code {
+  color: var(--soft);
+}
+.kbBar {
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.kbBar > div {
+  margin-right: auto;
+}
+.kbBar strong {
+  font:
+    600 19px "Space Grotesk Variable",
+    sans-serif;
+}
+.kbBar label,
+.kbGrid label,
+.kbGrid select {
+  background: #10141c;
+  border: 1px solid var(--line);
+  padding: 9px 12px;
+  border-radius: 8px;
+  position: relative;
+}
+.kbBar label:focus-within,
+.kbGrid label:focus-within {
+  outline: 2px solid var(--green);
+}
+.kbBar input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.kbGrid {
+  display: grid;
+  grid-template-columns: 0.8fr 1fr 1.8fr;
+  gap: 14px;
+  align-items: start;
+}
+.kbGrid > * {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 13px;
+  padding: 13px;
+  min-width: 0;
+  max-height: max(350px, calc(100dvh - 260px));
+  overflow: auto;
+}
+.kbGrid h3 {
+  margin: 5px 5px 16px;
+  font-size: 14px;
+  letter-spacing: normal;
+  text-transform: none;
+  color: #edf0fa;
+}
+.kbGrid section button {
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  margin: 3px 0;
+}
+.kbGrid section button[aria-pressed="true"] {
+  background: #193433;
+  color: var(--green);
+}
+.kbGrid section span,
+.kbGrid h3 span {
+  margin-left: auto;
+  color: var(--soft);
+  font-size: 12px;
+}
+.kbGrid input,
+.kbGrid select {
+  width: 100%;
+  font: inherit;
+}
+.kbGrid select {
+  margin: 8px 0 12px;
+}
+.kbGrid small {
+  font-size: 12px;
+  margin: 3px 0;
+  display: block;
+}
+.kbGrid .kbDetail {
+  padding: 22px;
+  outline-offset: -2px;
+}
+.kbDetail h2 {
+  margin: 0;
+  font:
+    600 26px "Space Grotesk Variable",
+    sans-serif;
+}
+.kbDetail h3 {
+  margin: 24px 0 10px;
+}
+.kbDetail button {
+  display: inline;
+  color: #b9acff;
+  text-align: left;
+  padding: 2px;
+  overflow-wrap: anywhere;
+}
+.kbDetail svg {
+  vertical-align: middle;
+  color: var(--soft);
+}
+.kbPair {
+  justify-content: space-between;
+  margin: 9px 0;
+  background: #10141c;
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+.kbPair strong {
+  color: var(--green);
+}
+.kbSource {
+  font-size: 11px;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  color: var(--soft);
+}
+.kbSource b {
+  color: #c3cbd8;
+  font-weight: 500;
+  background: #262b35;
+  border-radius: 5px;
+  padding: 2px 6px;
+}
+.kbSource p {
+  margin: 0;
+}
+.kbLink {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+.kbWhen {
+  margin: 12px 0;
+}
+.kbGroup {
+  border-left: 2px solid #47425d;
+  padding-left: 9px;
+  margin: 5px 0;
+}
+@container (max-width:780px) {
+  .kbGrid {
+    grid-template-columns: 1fr 1.5fr;
+  }
+  .kbGrid section:first-child {
+    grid-column: 1/-1;
+    max-height: 160px;
+  }
+}
+@container (max-width:540px) {
+  .kbGrid {
+    grid-template-columns: 1fr;
+  }
+  .kbGrid section {
+    max-height: 260px;
+  }
+  .kbGrid .kbDetail {
+    max-height: none;
+  }
+}
