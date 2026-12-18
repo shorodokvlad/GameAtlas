@@ -281,18 +281,18 @@ Open **Design map** in the demo. Select Coins to see what adds to the wallet and
 
 ### Connect a coding agent
 
-With Node.js 22.18 or newer, run `npm link --offline --ignore-scripts` once from the GameAtlas checkout after installing dependencies. This links the command to the checkout. Then run these commands from a trusted game root.
+With Node.js 22.18 or newer, run `npm link --offline --ignore-scripts` once from the GameAtlas checkout after installing dependencies. This links the command to the checkout. Install and sign in to the Codex CLI. Run the following in a trusted game root. The default initialization starts a read-only Codex session. Source context can be sent to your configured provider and usage may count against your plan. For offline setup or another agent, run `gameatlas init --no-discovery` instead.
 
 ```sh
 gameatlas init
 gameatlas status
 ```
 
-Initialization adds project skills in `.agents/skills/gameatlas/` and `.claude/skills/gameatlas/`. It preserves existing skill files. Start a new agent session in the project so the agent can discover the skill. For other tools, point the agent to `.gameatlas/README.md`. A useful first prompt is
+Initialization adds project skills in `.agents/skills/gameatlas/` and `.claude/skills/gameatlas/`. It preserves existing skill files. Start a new agent session in the project so the agent can discover the skill. For other tools, point the agent to `.gameatlas/README.md`. A useful follow-up prompt is
 
 > Use the gameatlas skill to explain what the player must do before the first major upgrade. Trace the data and code, map every alternative, cite evidence and sync the result. Keep gameplay unchanged.
 
-The agent supplies the interpretation. Initialization alone produces an empty map. GameAtlas does not launch a model or send the project to an agent. The coding agent you choose has its own access and privacy settings.
+On a fresh or empty map, Codex inspects the game and proposes a first map of systems, rules and dependencies. GameAtlas validates the graph, referenced files and line ranges before saving. Open **Design map** to review the result. Citations can still be wrong and the first map may miss systems. If discovery fails, correct the reported problem and rerun `gameatlas init`. Populated maps and projects with a custom .gameatlas/build.mjs are preserved. Later source changes still need review or a builder. The watcher does not start paid agent sessions.
 
 ### Keep the map current
 

@@ -218,9 +218,10 @@ export function KnowledgeView({ source }: { source?: Source }) {
         <section>
           <h3>Map the rules behind your game</h3>
           <p>
-            Run <code>gameatlas init</code> in the project folder. Ask your
-            coding agent to use the gameatlas skill to trace a design question
-            and sync the graph.
+            Run <code>gameatlas init</code> in a trusted project folder to
+            discover systems with Codex. Source context is shared with your
+            configured provider. Use <code>gameatlas init --no-discovery</code>{" "}
+            for offline setup.
           </p>
           <p>
             Open a generated graph above or keep the project open for live
