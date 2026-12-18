@@ -2,6 +2,7 @@ import type { Asset } from "./indexer.ts";
 export const lanes = ["Backlog", "In progress", "Review", "Done"] as const;
 export const priorities = ["High", "Medium", "Low"] as const;
 export type Task = {
+  assignee?: string;
   id: string;
   title: string;
   description: string;
@@ -208,6 +209,7 @@ export function parsePlan(value: unknown): Plan {
       ![t.title, t.description, t.asset, t.feature, t.path, t.milestone].every(
         (v) => typeof v === "string",
       ) ||
+      (t.assignee !== undefined && typeof t.assignee !== "string") ||
       !t.title.trim() ||
       !date(t.due) ||
       !lanes.includes(t.status) ||

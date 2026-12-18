@@ -168,13 +168,20 @@ export async function savePlaytest(id: string, text: string) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+export async function saveWorkspace(text: string) {
+  if (desktop) return invoke<boolean>("save_workspace", { text });
+  downloadJSON("Workspace.gameatlas.json", text);
+}
 export async function saveBlueprint(text: string) {
   if (desktop) return invoke<boolean>("save_blueprint", { text });
+  downloadJSON("Blueprint.gameatlas.json", text);
+}
+function downloadJSON(name: string, text: string) {
   const link = document.createElement("a");
   link.href = URL.createObjectURL(
     new Blob([text], { type: "application/json" }),
   );
-  link.download = "Blueprint.gameatlas.json";
+  link.download = name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
