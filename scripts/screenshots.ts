@@ -12,6 +12,7 @@ try {
     });
     for (const [view, file] of Object.entries({
       Library: "preview",
+      "Search project": "search",
       Overview: "overview",
       Production: "production",
       "Project graph": "architecture",
@@ -33,6 +34,11 @@ try {
           .locator("nav")
           .getByRole("button", { name: view, exact: true })
           .click();
+      if (file === "search")
+        await page
+          .getByRole("dialog")
+          .getByLabel("Search project")
+          .fill("knight");
       if (file === "assets") await page.getByText("Frame 1 of 6").waitFor();
       if (file === "blueprints")
         await page.locator(".react-flow__edge-path").first().waitFor();

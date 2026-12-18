@@ -38,6 +38,7 @@ Choose **Open project** and select the folder containing Unity’s `Assets/`, Go
 
 | Question | Where to look |
 | --- | --- |
+| Where is that file, task or design note? | [Project search](docs/guide.md#project-search) opens with Cmd+K or Ctrl+K. Combine filters, star assets and save searches. |
 | What needs attention today? | [Overview](docs/guide.md#overview) combines project health, milestones, file changes and a recent-project switcher. |
 | What is left for the next release? | [Production](docs/guide.md#production) tracks tasks, linked assets, feature progress and milestones. |
 | How could a change affect the game? | [Project graph](docs/guide.md#project-graph) groups assets, searches relationships and traces potential impact across scenes and C# scripts. |
@@ -69,6 +70,7 @@ Choose **Open project** and select the folder containing Unity’s `Assets/`, Go
 | Project access | Choose a folder per session | Recent projects and automatic reopening |
 | Refresh | Every 15 seconds with directory access, otherwise reselect the folder | Native file watcher with periodic refresh |
 | Unity Git history | [Import a local export](docs/guide.md#committed-changes) | Automatic checks every 20 seconds |
+| Tags, favorites, collections and saved searches | Export and import organization JSON | Saved locally per project |
 | Blueprints | Export and import a blueprint file | Saved locally per project |
 | Production plans | Export and import a plan file | Saved locally per project |
 | Snapshots and project notes | Export before switching or reloading | Saved locally per project |

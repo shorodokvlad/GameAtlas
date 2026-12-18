@@ -223,6 +223,25 @@ Open **Design document** to browse the current catalog. Write the game's premise
 - Desktop edits are stored locally in the app's webview storage by absolute project path. The demo has its own local storage. Browser-selected project edits last only for the open session. Export before reloading or switching projects.
 - **Export Markdown** includes the project overview and every current profile regardless of search or status filters. Development notes are excluded unless you tick **Include development notes**. Review relative paths and descriptions before sharing the file. The Markdown file is a readable export and cannot restore editor state.
 
+## Project search
+
+Choose **Search** in the sidebar or press **Cmd+K** on Mac or **Ctrl+K** on Windows and Linux. Start with `knight` in Emberfall to see the same character across assets, tasks and blueprint nodes. Use the up and down arrows in the search field and press Enter to open a result. Escape closes the dialog. Choose **Commands** to find a workspace by name.
+
+![Emberfall search results across assets, tasks and blueprints](search.png)
+
+Search matches all words in any order, ignoring case. It checks indexed asset paths, types, categories, GUIDs and GDScript declaration names, along with tasks, milestones, written design entries, development notes and blueprint nodes. It does not scan arbitrary source code or binary file contents. Results stay on the device. Exact titles and title prefixes appear first.
+
+### Organizing assets
+
+1. Open a file in Library and expand **Organize asset** in the inspector. Use **Favorite** or the star beside a search result to mark a file.
+2. Enter comma-separated tags and collection names, then select **Save labels**. Names are trimmed, lowercased and deduplicated. A file can belong to several collections. Edit the list to remove a label.
+3. In Search, combine file type, inferred category, reference status, tag, collection and favorites. These filters apply to assets only. **No incoming** means no indexed file links to that asset. Runtime use may still exist.
+4. Expand **Save search and manage labels**, enter a name and choose **Save search**. Select the saved name to rerun it against the current index. Reusing the same name updates the filters. The adjacent remove button deletes only that saved search.
+
+The Mac app saves organization data separately for each project path. The demo has its own local storage. Browser-selected folders keep data in memory. Use **Export organization** for a JSON backup before closing the tab. **Import organization** asks before replacing labels, favorites and saved searches in the open folder. Check the project before importing. The backup can contain relative paths, labels and private search terms.
+
+A unique Unity GUID keeps labels attached when a file moves. Godot, Unreal and assets without unique GUIDs use relative paths. Reopening a project at a different root uses a separate storage location.
+
 ## Overview
 
 ![Emberfall health score, milestones and interactive file changes](overview.png)
