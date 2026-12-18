@@ -7,7 +7,7 @@ test("project text never introduces middle dots or bullet separators", () => {
   const paths = globSync(
     [
       "*",
-      "{src,tests,scripts,schemas,docs,unity}/**/*",
+      "{src,tests,scripts,skills,schemas,docs,unity}/**/*",
       "src-tauri/*",
       "src-tauri/src/**/*",
     ],
