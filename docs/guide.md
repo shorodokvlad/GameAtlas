@@ -215,9 +215,22 @@ Run `npm run test:unity` on a Mac with a licensed Unity Editor. Set `UNITY_EDITO
 
 Run `CHROME=chrome UNITY_PREVIEW=docs/unity.png npx playwright test tests/unity.spec.ts` to regenerate the simulated connection screenshot. The Playwright test exercises the frontend separately from the native and Unity tests.
 
+## Systems and entities
+
+Open **Design document** and choose **Systems**. In the demo, select **Coins** and follow **Buy potion** to see how trading affects inventory. Select a source path to inspect the script in Library.
+
+GameAtlas reads the project's published `.gameatlas/knowledge.json` separately from the asset catalog. Live folders pick up changes on refresh. Reopen a folder selected through a one-time upload. Run the [discovery skill](#discovery-skills) to create or revise the file. Refreshing the dashboard does not run an agent.
+
+- Select a system to narrow the list, then search names, descriptions, types or IDs. The type filter uses the project's own vocabulary.
+- Select an entity to inspect values, units and conditions. Follow a linked entity in a condition or relationship to switch systems and clear filters. Incoming and outgoing arrows preserve the direction of each rule.
+- Check **observed** citations against the listed file and line or JSON pointer. An **inferred** citation includes the agent's reasoning. Only indexed project files open in Library.
+- Choose **Open knowledge file** to preview a separate JSON snapshot such as [Tin Town](examples/workshop.json) or [Encore](examples/rhythm.json). Snapshot citations stay plain text. **Return to project** restores the project document. Neither action writes to the project.
+
+In Tin Town, **Forge** makes **Glass Annex** available for purchase at tier 2. The price is 450 tokens. These are separate facts. GameAtlas displays the recorded rules without simulating player progress.
+
 ## Game knowledge format
 
-Version 1 defines a single JSON document per project. It is a developer format. The dashboard does not yet read these files or discover game systems.
+Version 1 defines a single JSON document per project. The Systems browser validates it before display.
 
 Try the two synthetic examples from the GameAtlas checkout after installing dependencies.
 
@@ -243,7 +256,7 @@ Edit [the TypeScript model](../src/knowledge/schema.ts) and run `npm run schema`
 
 ## Discovery skills
 
-Use your coding agent to map implemented rules into [GameAtlas v1](#game-knowledge-format). The two providers share [one discovery workflow](../skills/gameatlas-discover/SKILL.md). The dashboard does not display these documents yet.
+Use your coding agent to map implemented rules into [GameAtlas v1](#game-knowledge-format). The two providers share [one discovery workflow](../skills/gameatlas-discover/SKILL.md). View the result in [Systems](#systems-and-entities).
 
 ### Install in a game project
 

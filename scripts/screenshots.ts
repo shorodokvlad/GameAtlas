@@ -52,6 +52,18 @@ try {
         path: "docs/" + file + ".png",
         animations: "disabled",
       });
+      if (file === "design") {
+        await page
+          .getByRole("button", { name: "Systems", exact: true })
+          .click();
+        await page
+          .getByRole("heading", { name: "Coins", exact: true })
+          .waitFor();
+        await page.screenshot({
+          path: "docs/systems.png",
+          animations: "disabled",
+        });
+      }
     }
   } finally {
     await browser.close();

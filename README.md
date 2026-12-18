@@ -84,7 +84,9 @@ The scanner resolves Unity GUIDs in supported text files. Binary serialization, 
 
 ## Game knowledge format
 
-[Install the discovery skill](docs/guide.md#discovery-skills) to map a game with Codex or Claude Code. The agent can save a validated knowledge document without changing gameplay. For larger games, [review systems in stages](docs/guide.md#multi-stage-project-analysis), inspect cross-system connections and resume from saved checkpoints. This workflow runs separately from the dashboard.
+[Install the discovery skill](docs/guide.md#discovery-skills) to map a game with Codex or Claude Code. The agent can save a validated knowledge document without changing gameplay. For larger games, [review systems in stages](docs/guide.md#multi-stage-project-analysis), inspect cross-system connections and resume from saved checkpoints. Open **Design document** and choose [Systems](docs/guide.md#systems-and-entities) to search the published results, inspect conditions and follow relationships back to their sources.
+
+![Emberfall inventory and trading relationships in Systems](docs/systems.png)
 
 The [version 1 schema](schemas/game-knowledge.v1.json) describes game systems and their rules using each project’s own vocabulary. See [examples and validation](docs/guide.md#game-knowledge-format) for the developer workflow.
 
