@@ -82,6 +82,10 @@ GameAtlas reads project files locally. Scanning leaves your project files untouc
 
 The scanner resolves Unity GUIDs in supported text files. Binary serialization, files over 8 MiB, packages and runtime loading can leave gaps. **Review an asset in Unity before deleting it**, even when GameAtlas finds no references.
 
+## Roadmap
+
+[Stages 5 through 12](docs/roadmap.md) cover visual progression, scenario testing, agent setup, incremental discovery, change review and public release.
+
 ## Game knowledge format
 
 [Install the discovery skill](docs/guide.md#discovery-skills) to map a game with Codex or Claude Code. The agent can save a validated knowledge document without changing gameplay. For larger games, [review systems in stages](docs/guide.md#multi-stage-project-analysis), inspect cross-system connections and resume from saved checkpoints. Open **Design document** and choose [Systems](docs/guide.md#systems-and-entities) to search the published results, inspect conditions and follow relationships back to their sources.
