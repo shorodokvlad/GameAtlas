@@ -46,10 +46,10 @@ impl Library {
         if !register {
             self.root(&path)?;
         }
-        let assets = path.join("Assets");
-        if !assets.is_dir() || assets.canonicalize().map_err(err)? != assets {
-            return Err("Choose a project containing an Assets directory".into());
-        }
+        let assets = match engine(&path)? {
+            Engine::Unity => path.join("Assets"),
+            _ => path.clone(),
+        };
         let tick = self.tick.clone();
         let mut watcher = notify::recommended_watcher(move |_: notify::Result<notify::Event>| {
             tick.fetch_add(1, Ordering::Relaxed);
@@ -107,19 +107,114 @@ fn allowed(path: &str) -> bool {
             .split('/')
             .all(|s| !s.starts_with('.') && !s.is_empty())
 }
-fn walk(root: &Path, path: &Path, out: &mut Vec<File>) -> Result<()> {
+#[derive(Clone, Copy)]
+enum Engine {
+    Unity,
+    Godot,
+    Unreal,
+}
+fn engine(root: &Path) -> Result<Engine> {
+    let mut unreal = false;
+    for entry in fs::read_dir(root).map_err(err)? {
+        let entry = entry.map_err(err)?;
+        if !entry.file_type().map_err(err)?.is_file() {
+            continue;
+        }
+        let name = entry.file_name();
+        if name == "project.godot" {
+            return Ok(Engine::Godot);
+        }
+        let name = name.to_string_lossy();
+        unreal |= !name.starts_with('.') && name.to_ascii_lowercase().ends_with(".uproject");
+    }
+    if unreal {
+        return Ok(Engine::Unreal);
+    }
+    let assets = root.join("Assets");
+    if assets.is_dir() && assets.canonicalize().map_err(err)? == assets {
+        return Ok(Engine::Unity);
+    }
+    Err("Choose a Unity, Godot or Unreal project root".into())
+}
+impl Engine {
+    fn includes(self, rel: &str, dir: bool) -> bool {
+        if rel.contains('\\') || rel.split('/').any(|s| s.starts_with('.') || s.is_empty()) {
+            return false;
+        }
+        let top = rel.split('/').next().unwrap();
+        match self {
+            Self::Unity => allowed(rel) || dir && matches!(rel, "Assets" | "ProjectSettings"),
+            Self::Unreal => {
+                matches!(top, "Content" | "Source")
+                    || (!dir && rel == top && rel.to_ascii_lowercase().ends_with(".uproject"))
+            }
+            Self::Godot => {
+                if rel
+                    .split('/')
+                    .any(|s| matches!(s, "node_modules" | "build" | "dist" | "bin" | "obj"))
+                {
+                    return false;
+                }
+                dir || rel == "project.godot"
+                    || matches!(
+                        rel.rsplit_once('.')
+                            .map(|(_, e)| e.to_ascii_lowercase())
+                            .as_deref(),
+                        Some(
+                            "tscn"
+                                | "scn"
+                                | "tres"
+                                | "res"
+                                | "gd"
+                                | "cs"
+                                | "gdshader"
+                                | "gdshaderinc"
+                                | "png"
+                                | "jpg"
+                                | "jpeg"
+                                | "webp"
+                                | "gif"
+                                | "bmp"
+                                | "avif"
+                                | "tga"
+                                | "psd"
+                                | "tif"
+                                | "tiff"
+                                | "exr"
+                                | "svg"
+                                | "wav"
+                                | "mp3"
+                                | "ogg"
+                                | "aiff"
+                                | "flac"
+                                | "fbx"
+                                | "obj"
+                                | "blend"
+                                | "gltf"
+                                | "glb"
+                                | "ttf"
+                                | "otf"
+                                | "gdextension"
+                                | "translation"
+                        )
+                    )
+            }
+        }
+    }
+}
+fn walk(root: &Path, path: &Path, out: &mut Vec<File>, kind: Engine) -> Result<()> {
     let rel = path
         .strip_prefix(root)
         .map_err(err)?
         .to_string_lossy()
         .to_string();
-    if rel != "Assets" && !allowed(&rel) {
+    let m = fs::symlink_metadata(path).map_err(err)?;
+    if !kind.includes(&rel, m.is_dir()) {
         return Ok(());
     }
-    let m = fs::symlink_metadata(path).map_err(err)?;
     if m.is_dir() {
         for entry in fs::read_dir(path).map_err(err)? {
-            walk(root, &entry.map_err(err)?.path(), out)?
+            walk(root, &entry.map_err(err)?.path(), out, kind)?
         }
     } else if m.is_file() {
         out.push(File {
@@ -139,16 +234,15 @@ fn walk(root: &Path, path: &Path, out: &mut Vec<File>) -> Result<()> {
 async fn files(lib: State<'_, Library>, root: PathBuf) -> Result<Vec<File>> {
     let root = lib.root(&root)?;
     let mut out = vec![];
-    walk(&root, &root.join("Assets"), &mut out)?;
-    let version = root.join("ProjectSettings/ProjectVersion.txt");
-    if version.canonicalize().ok().as_ref() == Some(&version) {
-        walk(&root, &version, &mut out)?
+    let kind = engine(&root)?;
+    for entry in fs::read_dir(&root).map_err(err)? {
+        walk(&root, &entry.map_err(err)?.path(), &mut out, kind)?
     }
     Ok(out)
 }
 fn read(root: &Path, path: &str) -> Result<Vec<u8>> {
     let p = root.join(path);
-    if !allowed(path) || p.canonicalize().map_err(err)? != p {
+    if !engine(root)?.includes(path, false) || p.canonicalize().map_err(err)? != p {
         return Err("Outside project".into());
     }
     fs::read(p).map_err(err)
@@ -354,7 +448,7 @@ mod tests {
         std::os::unix::fs::symlink(root.join("secret"), root.join("Assets/link")).unwrap();
         assert!(read(&root, "Assets/link").is_err());
         let mut files = vec![];
-        walk(&root, &root.join("Assets"), &mut files).unwrap();
+        walk(&root, &root.join("Assets"), &mut files, Engine::Unity).unwrap();
         assert_eq!(files.len(), 1);
         drop(lib);
         drop(reopened);
@@ -408,5 +502,27 @@ fn git_reads_committed_nested_assets_without_checkout() {
         b"scene"
     );
     assert_eq!(fs::read(&file).unwrap(), b"pending");
+    fs::remove_dir_all(base).unwrap()
+}
+
+#[cfg(test)]
+#[test]
+fn engine_scopes_exclude_caches_and_external_files() {
+    let base = std::env::temp_dir().join(format!("atlas-engines-{}", std::process::id()));
+    fs::create_dir_all(base.join("Content")).unwrap();
+    let root = base.canonicalize().unwrap();
+    fs::write(root.join("project.godot"), "").unwrap();
+    fs::write(root.join("Hero.gd"), "extends Node").unwrap();
+    std::os::unix::fs::symlink(root.join("Hero.gd"), root.join("Link.gd")).unwrap();
+    assert!(read(&root, "Hero.gd").is_ok());
+    assert!(read(&root, "Link.gd").is_err());
+    assert!(!Engine::Godot.includes(".godot/cache.png", false));
+    assert!(!Engine::Godot.includes("../other.gd", false));
+    assert!(!Engine::Godot.includes("password.txt", false));
+    fs::rename(root.join("project.godot"), root.join("Atlas.uproject")).unwrap();
+    fs::write(root.join("Content/Scene.umap"), "map").unwrap();
+    assert!(read(&root, "Content/Scene.umap").is_ok());
+    assert!(read(&root, "Hero.gd").is_err());
+    assert!(!Engine::Unreal.includes("Saved/game.png", false));
     fs::remove_dir_all(base).unwrap()
 }
