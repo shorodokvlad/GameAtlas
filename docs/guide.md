@@ -240,3 +240,54 @@ In [Tin Town](examples/workshop.json), upgrading the forge to tier 2 makes the a
 ### Maintaining the contract
 
 Edit [the TypeScript model](../src/knowledge/schema.ts) and run `npm run schema` to regenerate the [Draft 2020-12 JSON Schema](../schemas/game-knowledge.v1.json). Use [parseKnowledge](../src/knowledge/validate.ts) for full validation. JSON Schema alone checks the structure. The parser also rejects duplicate IDs, missing targets and incompatible comparisons. Run `npm test` to check the published schema against the source and exercise both examples. Introduce a new version for breaking changes.
+
+## Discovery skills
+
+Use your coding agent to map implemented rules into [GameAtlas v1](#game-knowledge-format). The two providers share [one discovery workflow](../skills/gameatlas-discover/SKILL.md). The dashboard does not display these documents yet.
+
+### Install in a game project
+
+From this checkout with Node.js 22.18 or newer and dependencies installed via `npm ci`, pass the existing game root explicitly.
+
+```sh
+npm run skills:install -- "/path/to/game"
+```
+
+Append `codex` or `claude` to install only one provider. The default installs both project-local packages.
+
+| Agent | Project directory | Invocation |
+| --- | --- | --- |
+| [Codex](https://developers.openai.com/codex/skills/) | `.agents/skills/gameatlas-discover/` | `$gameatlas-discover` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/gameatlas-discover/` | `/gameatlas-discover` |
+
+The installer writes only the skill packages. It does not launch a model, modify game logic or create a knowledge document. Each copy includes the schema, synthetic examples, licenses and a standalone validator. The game needs no npm dependencies. Reinstalling identical packages is safe. If a package differs, review it and move it aside before reinstalling. To uninstall, remove only the installed skill directories. Keep your knowledge document separately.
+
+### Ask a design question
+
+Start a new session at the game root. For example, in Codex use
+
+```text
+$gameatlas-discover Map the first major upgrade. Trace eligibility, payment and activation.
+Save the validated knowledge document and report which sources establish each rule.
+```
+
+For Claude Code try
+
+```text
+/gameatlas-discover Discover the core player loop and save the knowledge document.
+Include alternate outcomes, explain inferences and flag missing evidence.
+```
+
+For a read-only review, explicitly ask for an explanation without writing files. Agents follow their own access and privacy settings. Review those settings before providing private source context.
+
+### Verify the result
+
+The skill targets `.gameatlas/knowledge.json` in the game root. It instructs the agent to validate a temporary candidate before replacing that file. Review the diff and the agent's coverage report. Refresh a specific system by invoking the skill again with that scope. There is no background watcher.
+
+To recheck a file independently from the game root, use the installed provider's validator.
+
+```sh
+node .agents/skills/gameatlas-discover/scripts/validate.mjs .gameatlas/knowledge.json
+```
+
+For Claude Code substitute `.claude` for `.agents`. The validator runs locally and checks the schema, cross-references, source paths, line ranges and JSON Pointers. Evidence files must be regular files inside the project, at most 16 MiB each, outside hidden folders and accessible without symlinks. Line and pointer checks require UTF-8. A valid location cannot prove that the interpretation is correct or that a feature works in gameplay.

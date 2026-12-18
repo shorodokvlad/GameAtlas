@@ -84,6 +84,8 @@ The scanner resolves Unity GUIDs in supported text files. Binary serialization, 
 
 ## Game knowledge format
 
+[Install the discovery skill](docs/guide.md#discovery-skills) to map a game with Codex or Claude Code. The agent can save a validated knowledge document without changing gameplay. This workflow runs separately from the dashboard.
+
 The [version 1 schema](schemas/game-knowledge.v1.json) describes game systems and their rules using each project’s own vocabulary. See [examples and validation](docs/guide.md#game-knowledge-format) for the developer workflow.
 
 ## Contributing
