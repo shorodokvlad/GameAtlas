@@ -32,6 +32,7 @@ export type Asset = Source & {
   requires?: string[];
 };
 export type Index = {
+  knowledge?: Source;
   engine?: Engine;
   assets: Map<string, Asset>;
   warnings: string[];

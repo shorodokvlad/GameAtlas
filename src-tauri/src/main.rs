@@ -136,8 +136,12 @@ fn engine(root: &Path) -> Result<Engine> {
     }
     Err("Choose a Unity, Godot or Unreal project root".into())
 }
+const KNOWLEDGE: &str = ".gameatlas/knowledge.json";
 impl Engine {
     fn includes(self, rel: &str, dir: bool) -> bool {
+        if (dir && rel == ".gameatlas") || (!dir && rel == KNOWLEDGE) {
+            return true;
+        }
         if rel.contains('\\') || rel.split('/').any(|s| s.starts_with('.') || s.is_empty()) {
             return false;
         }
@@ -244,6 +248,12 @@ fn read(root: &Path, path: &str) -> Result<Vec<u8>> {
     let p = root.join(path);
     if !engine(root)?.includes(path, false) || p.canonicalize().map_err(err)? != p {
         return Err("Outside project".into());
+    }
+    if path == KNOWLEDGE {
+        let metadata = fs::metadata(&p).map_err(err)?;
+        if !metadata.is_file() || metadata.len() > 4 * 1024 * 1024 {
+            return Err("Invalid or oversized knowledge file".into());
+        }
     }
     fs::read(p).map_err(err)
 }
@@ -500,4 +510,29 @@ fn engine_scopes_exclude_caches_and_external_files() {
     assert!(read(&root, "Hero.gd").is_err());
     assert!(!Engine::Unreal.includes("Saved/game.png", false));
     fs::remove_dir_all(base).unwrap()
+}
+
+#[cfg(test)]
+#[test]
+fn knowledge_access_is_limited_to_the_published_file() {
+    let dir = std::env::temp_dir().join(format!("atlas-knowledge-{}", std::process::id()));
+    fs::create_dir_all(dir.join(".gameatlas/analysis")).unwrap();
+    let root = dir.canonicalize().unwrap();
+    fs::write(root.join("project.godot"), "").unwrap();
+    fs::write(root.join(KNOWLEDGE), "{}").unwrap();
+    fs::write(root.join(".gameatlas/analysis/draft.json"), "private").unwrap();
+    for kind in [Engine::Unity, Engine::Godot, Engine::Unreal] {
+        let mut files = vec![];
+        walk(&root, &root.join(".gameatlas"), &mut files, kind).unwrap();
+        assert_eq!(files.len(), 1);
+        assert_eq!(files[0].path, KNOWLEDGE);
+    }
+    assert!(read(&root, KNOWLEDGE).is_ok());
+    assert!(read(&root, ".gameatlas/analysis/draft.json").is_err());
+    fs::write(root.join(KNOWLEDGE), vec![0; 4 * 1024 * 1024 + 1]).unwrap();
+    assert!(read(&root, KNOWLEDGE).is_err());
+    fs::remove_file(root.join(KNOWLEDGE)).unwrap();
+    std::os::unix::fs::symlink(root.join("project.godot"), root.join(KNOWLEDGE)).unwrap();
+    assert!(read(&root, KNOWLEDGE).is_err());
+    fs::remove_dir_all(dir).unwrap();
 }

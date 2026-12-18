@@ -54,7 +54,7 @@ import "@fontsource-variable/inter/index.css";
 import "@fontsource-variable/space-grotesk/index.css";
 import "./styles.css";
 import { scan, kinds, type Asset, type Index } from "./indexer.ts";
-import { choose, type Folder } from "./folder.ts";
+import { choose, knowledgePath, type Folder } from "./folder.ts";
 import { demo } from "./demo.ts";
 const icons = {
   Images: Image,
@@ -135,11 +135,20 @@ function App() {
       const files = await target.files();
       if (!files.length && target !== demo)
         throw Error("Choose a Unity, Godot or Unreal project root.");
-      const next = await scan(files, auto ? index : undefined);
+      const next = await scan(
+        files.filter((f) => f.path !== knowledgePath),
+        auto ? index : undefined,
+      );
+      const source = files.find((f) => f.path === knowledgePath);
+      const sameSource =
+        source?.modified === index?.knowledge?.modified &&
+        source?.size === index?.knowledge?.size;
+      next.knowledge = auto && sameSource ? index?.knowledge : source;
       E("");
       if (
         auto &&
         index &&
+        sameSource &&
         next.engine === index.engine &&
         next.cache.size === index.cache.size &&
         next.assets.size === index.assets.size &&

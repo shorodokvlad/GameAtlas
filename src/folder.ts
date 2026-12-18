@@ -1,5 +1,6 @@
 import { detect, safeRelative } from "./engines.ts";
 import { type Source } from "./indexer.ts";
+export const knowledgePath = ".gameatlas/knowledge.json";
 export type Folder = {
   root?: string;
   name: string;
@@ -31,11 +32,20 @@ export async function choose(): Promise<Folder> {
       if (!adapter) return [];
       async function visit(dir: FileSystemDirectoryHandle, prefix: string) {
         for await (const [name, entry] of dir.entries()) {
-          if (name.startsWith(".")) continue;
           const path = prefix + name;
+          if (path === ".gameatlas" && entry.kind === "directory") {
+            await visit(entry, path + "/");
+            continue;
+          }
           if (
-            !safeRelative(path) ||
-            !adapter?.includes(path, entry.kind === "directory")
+            prefix === ".gameatlas/" &&
+            (path !== knowledgePath || entry.kind !== "file")
+          )
+            continue;
+          if (
+            path !== knowledgePath &&
+            (!safeRelative(path) ||
+              !adapter?.includes(path, entry.kind === "directory"))
           )
             continue;
           if (entry.kind === "directory") await visit(entry, path + "/");
@@ -77,7 +87,10 @@ function fallback(): Promise<Folder> {
         live: false,
         files: async () =>
           files.filter(
-            (f) => safeRelative(f.path) && adapter?.includes(f.path, false),
+            (f) =>
+              adapter &&
+              (f.path === knowledgePath ||
+                (safeRelative(f.path) && adapter.includes(f.path, false))),
           ),
       });
     };
