@@ -18,7 +18,15 @@ test("inspect health evidence and open dependencies", async ({ page }) => {
   await tabs.getByText("Unresolved").click();
   await expect(page.locator(".finding")).toContainText("MissingBadge.png");
   await tabs.getByText("Possibly unused").click();
-  await expect(page.locator(".finding")).toContainText("Player.mat");
+  for (const name of [
+    "Player.mat",
+    "Crystal.png",
+    "Chime.wav",
+    "Chime copy.wav",
+  ])
+    await expect(
+      page.locator(".finding").filter({ hasText: name }),
+    ).toHaveCount(1);
   await tabs.getByText("Progression").click();
   await expect(page.locator(".react-flow__edge-path")).toHaveCount(1);
   await page.locator(".graph").getByText("ExtraHeart.asset").click();

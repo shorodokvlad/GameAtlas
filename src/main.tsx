@@ -1,3 +1,5 @@
+import { AssetLab } from "./AssetLab.tsx";
+import { Images } from "lucide-react";
 import { Blueprints } from "./Blueprints.tsx";
 import { Spline } from "lucide-react";
 import { Playtests } from "./Playtests.tsx";
@@ -376,6 +378,7 @@ function App() {
             "Game content",
             "Gameplay analysis",
             "Playtests",
+            "Asset lab",
             "Blueprints",
             "Design document",
             "Unity Editor",
@@ -392,6 +395,7 @@ function App() {
               Gamepad2,
               Workflow,
               Timer,
+              Images,
               Spline,
               BookOpen,
               PanelsTopLeft,
@@ -495,6 +499,18 @@ function App() {
               index={index}
               Preview={Preview}
               initial={initialTask}
+              open={(p) => {
+                follow(p);
+                V("Library");
+              }}
+            />
+          ) : page === "Asset lab" && index ? (
+            <AssetLab
+              key={folder.root ?? folder.name}
+              assets={index.assets}
+              initial={path}
+              root={folder.root}
+              log={stored?.log ?? ""}
               open={(p) => {
                 follow(p);
                 V("Library");
@@ -699,6 +715,7 @@ function App() {
           page !== "Unity Editor" &&
           page !== "Project graph" &&
           page !== "Production" &&
+          page !== "Asset lab" &&
           page !== "Blueprints" &&
           page !== "Design document" &&
           page !== "Project health" &&

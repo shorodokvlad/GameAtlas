@@ -339,6 +339,10 @@ export const demo: Folder = {
       ),
     );
     asset("Scenes/Forest.unity", [...refs.slice(0, 7), keep].join("\n"));
+    asset("Art/Strips/Crystal.png", await crystalStrip());
+    const sound = chime();
+    asset("Sounds/Chime.wav", sound);
+    asset("Sounds/Chime copy.wav", sound);
     return files;
   },
 };
@@ -364,4 +368,74 @@ export function demoRuns() {
       quests: Math.floor(i / (50 + k * 15)),
     })),
   }));
+}
+
+async function crystalStrip() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 192;
+  canvas.height = 32;
+  const c = canvas.getContext("2d")!;
+  for (let i = 0; i < 6; i++) {
+    const w = [9, 7, 4, 2, 4, 7][i],
+      cx = i * 32 + 16;
+    for (let y = -12; y <= 12; y++) {
+      const r = Math.round(w * (1 - Math.abs(y) / 13));
+      for (let x = -r; x <= r; x++) {
+        c.fillStyle =
+          Math.abs(x) === r
+            ? "#542e98"
+            : y < 0
+              ? x < 0
+                ? "#effffd"
+                : "#62efd0"
+              : x < 0
+                ? "#27a9cd"
+                : "#8171fd";
+        c.fillRect(cx + x, 16 + y, 1, 1);
+      }
+    }
+    for (const [x, y] of [
+      [-11, 6],
+      [10, -7],
+    ]) {
+      c.fillStyle = "#ffdd86";
+      const n = (i + 1) % 3;
+      c.fillRect(cx + x - n, 16 + y, 2 * n + 1, 1);
+      c.fillRect(cx + x, 16 + y - n, 1, 2 * n + 1);
+    }
+  }
+  return new Promise<Blob>((resolve) => canvas.toBlob((b) => resolve(b!)));
+}
+function chime() {
+  const rate = 22050,
+    n = rate;
+  const bytes = new ArrayBuffer(44 + n * 2),
+    view = new DataView(bytes);
+  const label = (at: number, s: string) =>
+    new Uint8Array(bytes, at, s.length).set(new TextEncoder().encode(s));
+  label(0, "RIFF");
+  view.setUint32(4, bytes.byteLength - 8, true);
+  label(8, "WAVEfmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, rate, true);
+  view.setUint32(28, rate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  label(36, "data");
+  view.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) {
+    let sample = 0;
+    for (const [j, hz] of [523, 659, 784].entries()) {
+      const t = i / rate - j * 0.14;
+      if (t > 0)
+        sample +=
+          Math.sin(t * 2 * Math.PI * hz) *
+          Math.exp(-8 * t) *
+          Math.min(1, t * 120);
+    }
+    view.setInt16(44 + i * 2, sample * 7000, true);
+  }
+  return new Blob([bytes], { type: "audio/wav" });
 }

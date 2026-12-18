@@ -33,7 +33,7 @@ test("inspect art and follow a prefab to a scene", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 840 });
   await page.getByRole("button", { name: /Images/ }).click();
   await page.getByTitle("List", { exact: true }).click();
-  await expect(page.locator(".rows .card")).toHaveCount(12);
+  await expect(page.locator(".rows .card")).toHaveCount(13);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     390,
   );
@@ -62,7 +62,7 @@ test("browse gameplay categories, check evidence and follow the selected prefab"
   await page.goto("/");
   await page.getByRole("button", { name: "Game content" }).click();
   const categories = page.locator(".categories");
-  await expect(page.locator(".card")).toHaveCount(22);
+  await expect(page.locator(".card")).toHaveCount(25);
   await categories.getByText("Upgrades").click();
   await expect(page.locator(".evidence")).toContainText(
     "Folder match in Upgrades",

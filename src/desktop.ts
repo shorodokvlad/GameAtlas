@@ -178,3 +178,21 @@ export async function saveBlueprint(text: string) {
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
+
+export async function previousImage(
+  root: string,
+  id: string,
+  path: string,
+  max: number,
+) {
+  const rows = await invoke<string>("tree", { root, id });
+  const row = rows
+    .split("\0")
+    .find((r) => r.slice(r.indexOf("\t") + 1) === path);
+  const size = row && /^100\d+ blob [a-f0-9]+\s+(\d+)\t/.exec(row)?.[1];
+  if (!size || +size > max)
+    throw Error("Image missing at this path or over the preview limit.");
+  return new Blob([
+    await invoke<ArrayBuffer>("historical", { root, id, path }),
+  ]);
+}
