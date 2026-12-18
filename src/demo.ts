@@ -1,3 +1,4 @@
+import { demoKnowledge } from "./demoKnowledge.ts";
 import type { Folder } from "./folder.ts";
 import type { Source } from "./indexer.ts";
 
@@ -260,6 +261,7 @@ export const demo: Folder = {
       return "{fileID: 1, guid: " + guid + ", type: 3}";
     }
 
+    add(".gameatlas/knowledge.json", JSON.stringify(demoKnowledge));
     add("ProjectSettings/ProjectVersion.txt", "m_EditorVersion: 6000.0");
     const jump = asset(
       "Gameplay/Abilities/DoubleJump.asset",
