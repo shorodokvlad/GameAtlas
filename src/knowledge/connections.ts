@@ -14,7 +14,7 @@ export function citations(fact: Entity | Relationship) {
 
 // Keep every occurrence and its path. An alternative or a negated comparison
 // cannot be interpreted as a mandatory prerequisite.
-function* comparisons(
+export function* comparisons(
   rule: Condition,
   path = "when",
 ): Generator<{
