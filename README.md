@@ -23,7 +23,7 @@ Before you replace a sprite, find every indexed prefab that uses it and follow t
 
 ## Quick start
 
-**Automatic design map**. With the [CLI linked and Codex signed in](docs/guide.md#connect-a-coding-agent), run `gameatlas init` in a trusted game folder. Codex reads project sources through your configured provider and creates a first map. Use `gameatlas init --no-discovery` for offline setup.
+**Automatic design map**. With the [CLI linked and Codex signed in](docs/guide.md#connect-a-coding-agent), run `gameatlas init` in a trusted game folder. Codex reads project sources through your configured provider and creates a first map. Run [`gameatlas watch --codex`](docs/guide.md#automatic-codex-updates) to update affected concepts as you work. Each batch can consume Codex usage. Use `gameatlas init --no-discovery` for offline setup.
 
 Install [Node.js](https://nodejs.org/) 22.18 or newer with npm. From the repository root, run
 
