@@ -45,6 +45,10 @@ if (output.length !== 1 || output[0].type !== "chunk")
 const files = new Map([
   ["SKILL.md", read("skills/" + name + "/SKILL.md")],
   ["references/game-knowledge.v1.json", read("schemas/game-knowledge.v1.json")],
+  [
+    "references/analysis.md",
+    read("skills/" + name + "/references/analysis.md"),
+  ],
   ["references/workshop.json", read("docs/examples/workshop.json")],
   ["references/rhythm.json", read("docs/examples/rhythm.json")],
   [

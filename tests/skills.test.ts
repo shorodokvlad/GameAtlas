@@ -85,3 +85,52 @@ test(
     assert.ok(!existsSync(join(root, "skills")));
   },
 );
+
+test("installed providers resume the same analysis without touching published knowledge", (t) => {
+  const { root, read, write, run } = project(t);
+  const installation = run(cli, root);
+  assert.equal(installation.status, 0, installation.stderr);
+  write(".gameatlas/knowledge.json", "preserved");
+  const dir = ".gameatlas/analysis/";
+  write("music/mixer.lua", "\n".repeat(81) + "return active and not muted");
+  write("audio/bus.cfg", "\n".repeat(9) + "delay = 120");
+  const data = JSON.parse(read(codex + "/references/rhythm.json"));
+  data.systems.push({ id: "effects", name: "Effects" });
+  data.entities[1].system = "effects";
+  write(dir + "draft.json", JSON.stringify(data));
+  write(
+    dir + "plan.json",
+    JSON.stringify({
+      version: 1,
+      project: "encore",
+      scope: "Signal routing",
+      systems: [
+        { id: "performance", files: ["music/mixer.lua"] },
+        { id: "effects", files: ["audio/bus.cfg"] },
+      ],
+      gaps: [],
+    }),
+  );
+  function step(provider: string, ...args: string[]) {
+    const response = run(
+      provider + "/scripts/validate.mjs",
+      "analyze",
+      ...args,
+    );
+    assert.equal(response.status, 0, response.stderr);
+    return JSON.parse(response.stdout);
+  }
+  assert.equal(
+    read(claude + "/references/analysis.md"),
+    read(codex + "/references/analysis.md"),
+  );
+  assert.equal(step(codex, "review", "performance").next, "review effects");
+  const report = step(claude, "review", "effects");
+  assert.equal(report.reviewedSystems, 2);
+  assert.equal(report.totalFiles, 2);
+  assert.equal(report.connections.links.length, 1);
+  assert.equal(report.connections.conditions.length, 3);
+  assert.equal(step(claude, "links").next, "finish");
+  assert.equal(step(codex, "finish").finished, true);
+  assert.equal(read(".gameatlas/knowledge.json"), "preserved");
+});

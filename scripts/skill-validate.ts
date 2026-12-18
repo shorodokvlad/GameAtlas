@@ -5,7 +5,9 @@ import {
 } from "../src/knowledge/validate.ts";
 import { checkEvidence } from "./check-evidence.ts";
 
-try {
+import { analyze } from "./project-analysis.ts";
+
+function validateDocument() {
   const file = process.argv[2];
   if (!file || process.argv.length !== 3)
     throw Error("Run from the game root with one candidate JSON path");
@@ -25,6 +27,11 @@ try {
       files +
       ")",
   );
+}
+try {
+  if (process.argv[2] === "analyze")
+    console.log(JSON.stringify(analyze(".", process.argv.slice(3)), null, 2));
+  else validateDocument();
 } catch (error) {
   console.error(error instanceof Error ? error.message : String(error));
   process.exitCode = 1;
