@@ -105,7 +105,7 @@ export function records(
       id: t.id,
       title: t.title,
       detail: [t.status, t.priority, t.feature].filter(Boolean).join(" / "),
-      terms: [t.description, t.path, t.due].join(" "),
+      terms: [t.description, t.path, t.due, t.assignee].join(" "),
     });
   for (const m of plan.milestones)
     out.push({

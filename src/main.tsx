@@ -1,3 +1,5 @@
+import { Team } from "./Team.tsx";
+import { UsersRound } from "lucide-react";
 import {
   Palette as SearchPalette,
   Organize,
@@ -357,6 +359,7 @@ function App() {
     "Overview",
     "Library",
     "Production",
+    "Team",
     "Game content",
     engine === "Godot" ? "GDScript" : "Gameplay analysis",
     "Playtests",
@@ -518,6 +521,7 @@ function App() {
               LayoutDashboard,
               Boxes,
               Columns3,
+              UsersRound,
               Gamepad2,
               Workflow,
               Timer,
@@ -648,6 +652,20 @@ function App() {
             <ArchitectureView
               assets={index.assets}
               initial={impactPath}
+              open={(p) => {
+                follow(p);
+                V("Library");
+              }}
+            />
+          ) : page === "Team" && index ? (
+            <Team
+              folder={folder}
+              assets={index.assets}
+              initial={path}
+              board={() => {
+                linkTask("");
+                V("Production");
+              }}
               open={(p) => {
                 follow(p);
                 V("Library");
@@ -886,6 +904,7 @@ function App() {
           page !== "Gameplay analysis" &&
           page !== "Unity Editor" &&
           page !== "Project graph" &&
+          page !== "Team" &&
           page !== "Production" &&
           page !== "Asset lab" &&
           page !== "Blueprints" &&
@@ -902,6 +921,15 @@ function App() {
               <Preview a={entries.get(current.path)?.image ?? current} />
               <h2>{nameOf(current.path)}</h2>
               <p>{current.path}</p>
+              <button
+                className="feedbackLink"
+                onClick={() => {
+                  P(current.path);
+                  V("Team");
+                }}
+              >
+                Asset feedback
+              </button>
               <Organize store={organization} id={ids.get(current.path)!} />
               {unity && folder.root && (
                 <AssetSelection root={folder.root} path={current.path} />

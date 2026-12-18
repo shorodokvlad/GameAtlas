@@ -123,6 +123,17 @@ export function parseWorkspace(value: unknown, project: string): Workspace {
   )
     return bad();
   const plan = parsePlan(w);
+  if (
+    plan.tasks.some((t) => "released" in t || "body" in t) ||
+    plan.milestones.some((m) => "status" in m || "body" in m) ||
+    w.comments.some(
+      (c) =>
+        c &&
+        typeof c === "object" &&
+        ("status" in c || "released" in c || "title" in c),
+    )
+  )
+    bad();
   const members = new Set(w.members);
   if (plan.tasks.some((t) => t.assignee && !members.has(t.assignee))) bad();
   const ids = new Set<string>();
@@ -224,19 +235,24 @@ export function merge(
   const milestones = items.filter((x): x is Milestone => "released" in x);
   const valid = new Set(milestones.map((m) => m.id));
   const detached: string[] = [];
-  const tasks = items
-    .filter((x): x is Task => "status" in x)
-    .map((t) => {
-      if (!t.milestone || valid.has(t.milestone)) return t;
-      detached.push(t.title);
-      return { ...t, milestone: "" };
-    });
-  const result: Workspace = {
+  const originalTasks = items.filter((x): x is Task => "status" in x);
+  const tasks = originalTasks.map((t) => {
+    if (!t.milestone || valid.has(t.milestone)) return t;
+    detached.push(t.title);
+    return { ...t, milestone: "" };
+  });
+  const combined: Workspace = {
     ...local,
-    ...reconcile({ tasks, milestones }),
+    tasks: originalTasks,
+    milestones,
     members: [...new Set([...local.members, ...incoming.members])],
     comments: items.filter((x): x is Comment => "body" in x),
     events: [...events.values()],
   };
+  const result = updateWorkspace(
+    combined,
+    reconcile({ tasks, milestones }),
+    actor,
+  );
   return { result, conflicts, accepted, detached };
 }

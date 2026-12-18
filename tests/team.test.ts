@@ -50,3 +50,30 @@ test("delete versus edit needs a choice and stale imports cannot undo the decisi
   );
   assert.throws(() => merge(base, { ...a, id: "other" }, new Map(), "Ana"));
 });
+test("a concurrent task survives milestone removal and repeated imports", () => {
+  const milestone = {
+    id: "release",
+    name: "Launch",
+    version: "1",
+    date: "",
+    released: false,
+  };
+  const start = createWorkspace(
+    { tasks: [], milestones: [milestone] },
+    "Game",
+    "Ana",
+  );
+  const a = updateWorkspace(start, { milestones: [] }, "Ana");
+  const b = updateWorkspace(
+    start,
+    { tasks: [{ ...task, milestone: milestone.id }] },
+    "Ana",
+  );
+  const first = merge(a, b, new Map(), "Ana");
+  assert.deepEqual(first.detached, ["Jump"]);
+  assert.equal(first.result.tasks[0].milestone, "");
+  const saved = exportWorkspace(first.result);
+  const loaded = parseWorkspace(JSON.parse(saved), "Game");
+  assert.equal(exportWorkspace(loaded), saved);
+  assert.equal(merge(loaded, b, new Map(), "Ana").conflicts.length, 0);
+});
