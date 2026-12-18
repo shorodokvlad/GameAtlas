@@ -1,3 +1,6 @@
+import { KnowledgeView } from "./KnowledgeView.tsx";
+import { graphFile } from "./knowledge.ts";
+import { GitFork } from "lucide-react";
 import { Team } from "./Team.tsx";
 import { UsersRound } from "lucide-react";
 import {
@@ -175,11 +178,17 @@ function App() {
       const files = await target.files();
       if (!files.length && target !== demo)
         throw Error("Choose a Unity, Godot or Unreal project root.");
-      const next = await scan(files, auto ? index : undefined);
+      const next = await scan(
+        files.filter((f) => f.path !== graphFile),
+        auto ? index : undefined,
+      );
+      next.graph = files.find((f) => f.path === graphFile);
       E("");
       if (
         auto &&
         index &&
+        next.graph?.modified === index.graph?.modified &&
+        next.graph?.size === index.graph?.size &&
         next.engine === index.engine &&
         next.cache.size === index.cache.size &&
         next.assets.size === index.assets.size &&
@@ -357,6 +366,7 @@ function App() {
   }
   const pages: string[] = [
     "Overview",
+    "Design map",
     "Library",
     "Production",
     "Team",
@@ -519,6 +529,7 @@ function App() {
             if (!available.includes(v)) return null;
             const Icon = [
               LayoutDashboard,
+              GitFork,
               Boxes,
               Columns3,
               UsersRound,
@@ -656,6 +667,11 @@ function App() {
                 follow(p);
                 V("Library");
               }}
+            />
+          ) : page === "Design map" && index ? (
+            <KnowledgeView
+              key={folder.root ?? folder.name}
+              source={index.graph}
             />
           ) : page === "Team" && index ? (
             <Team
@@ -904,6 +920,7 @@ function App() {
           page !== "Gameplay analysis" &&
           page !== "Unity Editor" &&
           page !== "Project graph" &&
+          page !== "Design map" &&
           page !== "Team" &&
           page !== "Production" &&
           page !== "Asset lab" &&

@@ -34,6 +34,7 @@ export type Asset = Source & {
   requires?: string[];
 };
 export type Index = {
+  graph?: Source;
   engine?: Engine;
   assets: Map<string, Asset>;
   warnings: string[];

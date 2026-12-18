@@ -1,3 +1,4 @@
+import { graphFile } from "./knowledge.ts";
 import { detect, safeRelative } from "./engines.ts";
 import { type Source } from "./indexer.ts";
 export type Folder = {
@@ -35,7 +36,8 @@ export async function choose(): Promise<Folder> {
           const path = prefix + name;
           if (
             !safeRelative(path) ||
-            !adapter?.includes(path, entry.kind === "directory")
+            (path !== graphFile &&
+              !adapter?.includes(path, entry.kind === "directory"))
           )
             continue;
           if (entry.kind === "directory") await visit(entry, path + "/");
@@ -77,7 +79,9 @@ function fallback(): Promise<Folder> {
         live: false,
         files: async () =>
           files.filter(
-            (f) => safeRelative(f.path) && adapter?.includes(f.path, false),
+            (f) =>
+              safeRelative(f.path) &&
+              (f.path === graphFile || adapter?.includes(f.path, false)),
           ),
       });
     };

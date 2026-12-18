@@ -141,6 +141,9 @@ impl Engine {
         if rel.contains('\\') || rel.split('/').any(|s| s.starts_with('.') || s.is_empty()) {
             return false;
         }
+        if !dir && rel == "gameatlas.graph.json" {
+            return true;
+        }
         let top = rel.split('/').next().unwrap();
         match self {
             Self::Unity => allowed(rel) || dir && matches!(rel, "Assets" | "ProjectSettings"),
