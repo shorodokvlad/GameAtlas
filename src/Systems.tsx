@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { ZodError } from "zod";
-import { ArrowRight, FileJson, Layers, Search } from "lucide-react";
+import { ArrowRight, FileJson, GitFork, Layers, Search } from "lucide-react";
 import type { Source, Asset } from "./indexer.ts";
+import { ConditionTree, EvidenceList } from "./KnowledgeDetails.tsx";
+import { ProgressionGraph } from "./ProgressionGraph.tsx";
 import type {
   GameKnowledge,
-  Condition,
-  Evidence,
   Entity,
   Relationship,
 } from "./knowledge/schema.ts";
@@ -120,6 +120,7 @@ function Browser({ data, assets, open }: Links & { data: GameKnowledge }) {
     () => catalog(data),
     [data],
   );
+  const [view, setView] = useState<"browse" | "graph">("browse");
   const [system, setSystem] = useState(""),
     [query, search] = useState(""),
     [type, setType] = useState(""),
@@ -154,50 +155,6 @@ function Browser({ data, assets, open }: Links & { data: GameKnowledge }) {
       document.querySelector<HTMLElement>(".kbDetail")?.focus(),
     );
   }
-  function source(sources: Evidence[]) {
-    return sources.map((s, i) => {
-      const path =
-        s.file +
-        (s.line ? ":" + s.line : "") +
-        (s.pointer !== undefined ? "#" + s.pointer : "");
-      return (
-        <div className="kbSource" key={i}>
-          <b>{s.confidence}</b>
-          {assets?.has(s.file) ? (
-            <button onClick={() => open(s.file)}>{path}</button>
-          ) : (
-            <span>{path}</span>
-          )}
-          {s.confidence === "inferred" && <p>{s.reason}</p>}
-        </div>
-      );
-    });
-  }
-  function condition(c: Condition) {
-    if ("entity" in c)
-      return (
-        <div>
-          <button onClick={() => jump(c.entity)}>
-            {entities.get(c.entity)!.name}
-          </button>{" "}
-          {c.property} {c.operator} {JSON.stringify(c.value)}
-        </div>
-      );
-    const [label, children] =
-      "all" in c
-        ? (["All", c.all] as const)
-        : "any" in c
-          ? (["Any", c.any] as const)
-          : (["Not", [c.not]] as const);
-    return (
-      <div className="kbGroup">
-        <b>{label}</b>
-        {children.map((child, i) => (
-          <div key={i}>{condition(child)}</div>
-        ))}
-      </div>
-    );
-  }
   function facts(f: Entity | Relationship) {
     return (
       <>
@@ -210,133 +167,170 @@ function Browser({ data, assets, open }: Links & { data: GameKnowledge }) {
                 {String(p.value)} {p.unit}
               </strong>
             </div>
-            {p.evidence && source(p.evidence)}
+            {p.evidence && (
+              <EvidenceList sources={p.evidence} assets={assets} open={open} />
+            )}
           </div>
         ))}
         {f.when && (
           <div className="kbWhen">
             <strong>Conditions</strong>
-            {condition(f.when)}
+            <ConditionTree rule={f.when} entities={entities} onSelect={jump} />
           </div>
         )}
-        {source(f.evidence)}
+        <EvidenceList sources={f.evidence} assets={assets} open={open} />
       </>
     );
   }
   const related = item ? links.get(item.id)! : [];
   return (
-    <div className="kbGrid">
-      <section>
-        <h3>
-          <Layers size={16} />
-          Systems <span>{systems.size}</span>
-        </h3>
-        <button aria-pressed={!group} onClick={() => choose()}>
-          All systems<span>{entities.size}</span>
-        </button>
-        {data.systems.map((s) => (
-          <button
-            key={s.id}
-            title={s.id}
-            aria-pressed={s === group}
-            onClick={() => choose(s.id)}
-          >
-            {s.name}
-            <span>{counts.get(s.id) ?? 0}</span>
-          </button>
-        ))}
-      </section>
-      <section>
-        <h3>
-          Entities <span>{matches.length}</span>
-        </h3>
-        {group?.description && <p>{group.description}</p>}
-        <label>
-          <Search size={16} />
-          <input
-            aria-label="Search entities"
-            placeholder="Search entities"
-            value={query}
-            onChange={(e) => {
-              search(e.target.value);
-              select("");
-              more(60);
-            }}
-          />
-        </label>
-        <select
-          aria-label="Entity type"
-          value={type}
-          onChange={(e) => {
-            setType(e.target.value);
-            select("");
-            more(60);
-          }}
+    <>
+      <div className="kbMode" role="toolbar" aria-label="Systems view mode">
+        <button
+          type="button"
+          aria-pressed={view === "browse"}
+          onClick={() => setView("browse")}
         >
-          <option value="">All types</option>
-          {types.map((t) => (
-            <option key={t}>{t}</option>
-          ))}
-        </select>
-        {(item && matches.indexOf(item) >= limit
-          ? [item, ...matches.slice(0, limit)]
-          : matches.slice(0, limit)
-        ).map((e) => (
-          <button
-            key={e.id}
-            aria-pressed={item === e}
-            title={e.id}
-            onClick={() => select(e.id)}
-          >
-            <div>
-              {e.name}
-              <small>
-                {e.type} / {systems.get(e.system)!.name}
-              </small>
-            </div>
-          </button>
-        ))}
-        {matches.length > limit && (
-          <button onClick={() => more(limit + 60)}>Show more</button>
-        )}
-        {!matches.length && <p>No matching entities</p>}
-      </section>
-      {item && (
-        <article key={item.id} tabIndex={-1} className="kbDetail">
-          <small>
-            {systems.get(item.system)!.name} / {item.type}
-          </small>
-          <h2>{item.name}</h2>
-          <code>{item.id}</code>
-          {facts(item)}
-          <h3>
-            Relationships <span>{related.length}</span>
-          </h3>
-          {related.map((r) => {
-            const outgoing = r.from === item.id;
-            const other = entities.get(outgoing ? r.to : r.from)!;
-            const button = (
-              <button title={other.id} onClick={() => jump(other.id)}>
-                {other.name}
+          <Layers size={15} />
+          Browse
+        </button>
+        <button
+          type="button"
+          aria-pressed={view === "graph"}
+          onClick={() => setView("graph")}
+        >
+          <GitFork size={15} />
+          Progression graph
+        </button>
+      </div>
+      {view === "graph" ? (
+        <ProgressionGraph
+          data={data}
+          selectedId={item?.id ?? ""}
+          onSelect={jump}
+          assets={assets}
+          open={open}
+        />
+      ) : (
+        <div className="kbGrid">
+          <section>
+            <h3>
+              <Layers size={16} />
+              Systems <span>{systems.size}</span>
+            </h3>
+            <button aria-pressed={!group} onClick={() => choose()}>
+              All systems<span>{entities.size}</span>
+            </button>
+            {data.systems.map((s) => (
+              <button
+                key={s.id}
+                title={s.id}
+                aria-pressed={s === group}
+                onClick={() => choose(s.id)}
+              >
+                {s.name}
+                <span>{counts.get(s.id) ?? 0}</span>
               </button>
-            );
-            return (
-              <div className="kbLink" key={r.id}>
-                <small>
-                  {outgoing ? "Outgoing" : "Incoming"} /{" "}
-                  {systems.get(other.system)!.name}
-                </small>
+            ))}
+          </section>
+          <section>
+            <h3>
+              Entities <span>{matches.length}</span>
+            </h3>
+            {group?.description && <p>{group.description}</p>}
+            <label>
+              <Search size={16} />
+              <input
+                aria-label="Search entities"
+                placeholder="Search entities"
+                value={query}
+                onChange={(e) => {
+                  search(e.target.value);
+                  select("");
+                  more(60);
+                }}
+              />
+            </label>
+            <select
+              aria-label="Entity type"
+              value={type}
+              onChange={(e) => {
+                setType(e.target.value);
+                select("");
+                more(60);
+              }}
+            >
+              <option value="">All types</option>
+              {types.map((t) => (
+                <option key={t}>{t}</option>
+              ))}
+            </select>
+            {(item && matches.indexOf(item) >= limit
+              ? [item, ...matches.slice(0, limit)]
+              : matches.slice(0, limit)
+            ).map((e) => (
+              <button
+                key={e.id}
+                aria-pressed={item === e}
+                title={e.id}
+                onClick={() => select(e.id)}
+              >
                 <div>
-                  {outgoing ? item.name : button} <ArrowRight size={14} />{" "}
-                  {r.type} <ArrowRight size={14} />{" "}
-                  {outgoing ? button : item.name}
+                  {e.name}
+                  <small>
+                    {e.type} / {systems.get(e.system)!.name}
+                  </small>
                 </div>
-                {facts(r)}
+              </button>
+            ))}
+            {matches.length > limit && (
+              <button onClick={() => more(limit + 60)}>Show more</button>
+            )}
+            {!matches.length && <p>No matching entities</p>}
+          </section>
+          {item && (
+            <article key={item.id} tabIndex={-1} className="kbDetail">
+              <div className="kbDetailHead">
+                <small>
+                  {systems.get(item.system)!.name} / {item.type}
+                </small>
+                <button type="button" onClick={() => setView("graph")}>
+                  <GitFork size={14} /> Open in graph
+                </button>
               </div>
-            );
-          })}
-        </article>
+              <h2>{item.name}</h2>
+              <code>{item.id}</code>
+              {facts(item)}
+              <h3>
+                Relationships <span>{related.length}</span>
+              </h3>
+              {related.map((r) => {
+                const outgoing = r.from === item.id;
+                const other = entities.get(outgoing ? r.to : r.from)!;
+                const button = (
+                  <button title={other.id} onClick={() => jump(other.id)}>
+                    {other.name}
+                  </button>
+                );
+                return (
+                  <div className="kbLink" key={r.id}>
+                    <small>
+                      {outgoing ? "Outgoing" : "Incoming"} /{" "}
+                      {systems.get(other.system)!.name}
+                    </small>
+                    <div>
+                      {outgoing ? item.name : button} <ArrowRight size={14} />{" "}
+                      {r.type} <ArrowRight size={14} />{" "}
+                      {outgoing ? button : item.name}
+                    </div>
+                    {facts(r)}
+                  </div>
+                );
+              })}
+            </article>
+          )}
+        </div>
       )}
-    </div>
+    </>
   );
 }

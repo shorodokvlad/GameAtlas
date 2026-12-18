@@ -53,7 +53,7 @@ button[aria-pressed="true"] {
 button:disabled {
   opacity: 0.55;
 }
-svg:where(:not(.react-flow svg)) {
+svg:where(:not(.react-flow svg, .kbGraphSvg)) {
   width: 17px;
   height: 17px;
   flex: none;

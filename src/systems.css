@@ -200,3 +200,260 @@
     max-height: none;
   }
 }
+.kbMode {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  background: #10141c;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  margin-bottom: 14px;
+}
+.kbMode button {
+  padding: 7px 12px;
+  font-size: 12px;
+  color: var(--soft);
+}
+.kbMode button[aria-pressed="true"] {
+  background: #193433;
+  color: var(--green);
+}
+.kbDetailHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.kbDetailHead button {
+  border: 1px solid var(--line);
+  padding: 5px 10px;
+  font-size: 12px;
+}
+.kbGraphView {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.kbGraphControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+}
+.kbGraphControls .kbControl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 6px 10px;
+  background: #10141c;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--soft);
+}
+.kbGraphControls select {
+  background: transparent;
+  color: #eef1f7;
+  border: none;
+  font: inherit;
+  max-width: 190px;
+}
+.kbGraphButtons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+.kbGraphButtons button {
+  border: 1px solid var(--line);
+  background: #10141c;
+  padding: 7px 10px;
+  font-size: 12px;
+}
+.kbGraphButtons button[aria-pressed="true"] {
+  background: #193433;
+  color: var(--green);
+  border-color: #2f6c61;
+}
+.kbZoomReadout {
+  font-size: 12px;
+  color: var(--soft);
+  min-width: 40px;
+  text-align: center;
+}
+.kbGraphBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.kbGraphStage,
+.kbGraphSide > * {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 14px;
+  min-width: 0;
+}
+.kbLegend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--soft);
+  margin-bottom: 10px;
+}
+.kbLegendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.kbLegendMeta {
+  margin-left: auto;
+}
+.kbLineRel,
+.kbLineCond {
+  display: inline-block;
+  width: 20px;
+  height: 0;
+  border-top: 2px solid var(--green);
+}
+.kbLineCond {
+  border-top: 2px dashed #b9acff;
+}
+.kbGraphSvg {
+  display: block;
+  width: 100%;
+  height: 460px;
+  background:
+    radial-gradient(#262c38 1px, transparent 1px) 0 0 / 24px 24px,
+    #0e1219;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.kbGraphSvg:active {
+  cursor: grabbing;
+}
+.kbSvgNode,
+.kbSvgEdgePill {
+  cursor: pointer;
+}
+.kbSvgNode:focus-visible rect,
+.kbSvgEdgePill:focus-visible rect {
+  stroke: #ffffff;
+  stroke-width: 2.6;
+}
+.kbGraphHint {
+  margin: 8px 2px 0;
+  font-size: 11px;
+}
+.kbGraphSide {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.kbGraphSide .kbDetail {
+  padding: 18px;
+}
+.kbEdgeRoute {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+}
+.kbTextSync {
+  max-height: 420px;
+  overflow: auto;
+}
+.kbTextSync h3 {
+  margin: 14px 0 8px;
+  font-size: 13px;
+  color: #edf0fa;
+}
+.kbTextSync h3:first-child {
+  margin-top: 2px;
+}
+.kbTextSync h3 span {
+  margin-left: auto;
+  color: var(--soft);
+  font-size: 12px;
+}
+.kbSyncRow {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  margin: 4px 0;
+}
+.kbSyncRow button:first-child,
+.kbSyncItem > button {
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  background: #10141c;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.kbSyncRow button[aria-pressed="true"],
+.kbSyncItem > button[aria-pressed="true"] {
+  background: #193433;
+  color: var(--green);
+  border-color: #2f6c61;
+}
+.kbSyncRow small,
+.kbSyncItem small {
+  font-size: 11px;
+  color: var(--soft);
+}
+.kbExpandBtn {
+  flex: none;
+  border: 1px solid var(--line);
+  background: #10141c;
+  font-size: 11px;
+  padding: 6px 8px;
+}
+.kbSyncItem {
+  margin: 6px 0;
+}
+.kbSyncItem .kbGroup {
+  margin-left: 8px;
+}
+@container (max-width: 900px) {
+  .kbGraphBody {
+    grid-template-columns: 1fr;
+  }
+  .kbGraphButtons {
+    margin-left: 0;
+  }
+}
+@container (max-width: 540px) {
+  .kbGraphSvg {
+    height: 320px;
+  }
+  .kbTextSync {
+    max-height: none;
+  }
+  .kbGraphControls .kbControl,
+  .kbGraphControls select {
+    max-width: 100%;
+    width: 100%;
+  }
+}
