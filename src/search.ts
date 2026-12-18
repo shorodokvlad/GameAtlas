@@ -2,7 +2,6 @@ import { identify } from "./content.ts";
 import { links, type Plan } from "./production.ts";
 import type { Asset } from "./indexer.ts";
 import type { Notes } from "./design.ts";
-import type { Blueprint } from "./blueprint.ts";
 export type Mark = { favorite: boolean; tags: string[]; collections: string[] };
 export const blankMark: Mark = { favorite: false, tags: [], collections: [] };
 export const defaults = {
@@ -65,8 +64,7 @@ export function labels(text: string) {
   ];
 }
 export type Hit = {
-  scope:
-    "Assets" | "Tasks" | "Milestones" | "Design" | "Blueprints" | "Commands";
+  scope: "Assets" | "Tasks" | "Milestones" | "Design" | "Commands";
   id: string;
   title: string;
   detail: string;
@@ -74,12 +72,7 @@ export type Hit = {
   asset?: Asset;
   group?: string;
 };
-export function records(
-  assets: Map<string, Asset>,
-  plan: Plan,
-  notes: Notes,
-  blueprint: Blueprint,
-) {
+export function records(assets: Map<string, Asset>, plan: Plan, notes: Notes) {
   const { byPath, byId } = links(assets);
   const out: Hit[] = [];
   for (const a of assets.values()) {
@@ -105,7 +98,7 @@ export function records(
       id: t.id,
       title: t.title,
       detail: [t.status, t.priority, t.feature].filter(Boolean).join(" / "),
-      terms: [t.description, t.path, t.due, t.assignee].join(" "),
+      terms: [t.description, t.path, t.due].join(" "),
     });
   for (const m of plan.milestones)
     out.push({
@@ -126,14 +119,6 @@ export function records(
         terms: [path, note.notes].join(" "),
       });
   }
-  for (const c of blueprint.cards)
-    out.push({
-      scope: "Blueprints",
-      id: c.id,
-      title: c.title,
-      detail: [c.board, c.notes].filter(Boolean).join(" / "),
-      terms: c.field,
-    });
   return out;
 }
 export function search(rows: Hit[], f: Filters, o: Organization) {

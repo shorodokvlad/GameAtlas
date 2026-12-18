@@ -1,4 +1,3 @@
-import { parseWorkspace, updateWorkspace, type Workspace } from "./team.ts";
 import {
   useEffect,
   useMemo,
@@ -38,22 +37,18 @@ import {
 import "./production.css";
 const sessions = new WeakMap<Folder, Plan>();
 const storeKey = (f: Folder) =>
-  f.root || f === demo ? "atlas.production.v1:" + (f.root ?? "sample") : "";
+  f.root || f === demo ? "atlas.production.v2:" + (f.root ?? "sample") : "";
 export function readPlan(folder: Folder, assets: Map<string, Asset>) {
   const cached = sessions.get(folder);
   if (cached) return cached;
   const key = storeKey(folder);
   if (key) {
-    const saved = localStorage.getItem(key);
-    if (saved) {
-      const raw = JSON.parse(saved);
-      const plan =
-        raw.format === "gameatlas-team-1"
-          ? parseWorkspace(raw, folder.name)
-          : parsePlan(raw);
-      sessions.set(folder, plan);
-      return plan;
-    }
+    const saved =
+      localStorage.getItem(key) ??
+      localStorage.getItem(
+        key.replace("atlas.production.v2:", "atlas.production.v1:"),
+      );
+    if (saved) return parsePlan(JSON.parse(saved));
   }
   const plan =
     folder === demo
@@ -61,33 +56,6 @@ export function readPlan(folder: Folder, assets: Map<string, Asset>) {
       : ({ tasks: [], milestones: [] } as Plan);
   sessions.set(folder, plan);
   return plan;
-}
-const actors = new WeakMap<Folder, string>();
-export function workspace(plan: Plan): Workspace | undefined {
-  return "format" in plan && plan.format === "gameatlas-team-1"
-    ? (plan as Workspace)
-    : undefined;
-}
-export function member(folder: Folder, w: Workspace) {
-  let name = actors.get(folder);
-  try {
-    name ??= storeKey(folder)
-      ? (localStorage.getItem(storeKey(folder) + ":member") ?? undefined)
-      : undefined;
-  } catch {}
-  return name && w.members.includes(name) ? name : w.members[0];
-}
-export function writePlan(folder: Folder, plan: Plan, actor?: string) {
-  const key = storeKey(folder);
-  if (key) localStorage.setItem(key, JSON.stringify(plan));
-  sessions.set(folder, plan);
-  if (actor) {
-    actors.set(folder, actor);
-    if (key)
-      try {
-        localStorage.setItem(key + ":member", actor);
-      } catch {}
-  }
 }
 const dateLabel = (date: string) =>
   date
@@ -124,7 +92,6 @@ export function Production({
     }
   });
   const [plan, setPlan] = useState(start.plan);
-  const shared = workspace(plan);
   const [pending, importPlan] = useState<Plan | null>(null);
   const picker = useRef<HTMLInputElement>(null);
   function download() {
@@ -188,7 +155,6 @@ export function Production({
       [
         t.title,
         t.description,
-        t.assignee,
         t.feature,
         refs.byId.get(t.asset)?.path ?? t.path,
       ]
@@ -198,17 +164,15 @@ export function Production({
   );
   const totals = progress(tasks, today);
   function save(next: Plan) {
-    const clean = reconcile({ tasks: next.tasks, milestones: next.milestones });
-    const updated = shared
-      ? updateWorkspace(shared, clean, member(folder, shared))
-      : clean;
+    const updated = reconcile(next);
     setPlan(updated);
-    if (start.failed) return;
+    sessions.set(folder, updated);
     try {
-      writePlan(folder, updated);
+      const key = storeKey(folder);
+      if (start.failed) return;
+      if (key) localStorage.setItem(key, JSON.stringify(updated));
       E("");
     } catch {
-      sessions.set(folder, updated);
       E("Storage unavailable. Changes are only in memory.");
     }
   }
@@ -310,7 +274,6 @@ export function Production({
             {t.feature}
           </small>
           <b>{t.title}</b>
-          {t.assignee && <small>Assigned to {t.assignee}</small>}
         </button>
         {a ? (
           <button
@@ -384,13 +347,7 @@ export function Production({
         </button>
       </div>
       {error && <p role="alert">{error}</p>}
-      {shared && (
-        <p>
-          Team workspace / Editing as {member(folder, shared)}. Export updates
-          from Team.
-        </p>
-      )}
-      {!storeKey(folder) && !shared && (
+      {!storeKey(folder) && (
         <div className="prodBar">
           <small>Export before reloading or switching projects.</small>
           <button onClick={download}>Export plan</button>
@@ -744,20 +701,6 @@ export function Production({
                     />
                   </label>
                 </div>
-                {shared && (
-                  <label>
-                    Assignee
-                    <select
-                      value={edit.assignee ?? ""}
-                      onChange={(e) => B({ ...edit, assignee: e.target.value })}
-                    >
-                      <option value="">Unassigned</option>
-                      {shared.members.map((m) => (
-                        <option key={m}>{m}</option>
-                      ))}
-                    </select>
-                  </label>
-                )}
                 <label>
                   Milestone
                   <select

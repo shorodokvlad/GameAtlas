@@ -1,8 +1,3 @@
-import { KnowledgeView } from "./KnowledgeView.tsx";
-import { graphFile } from "./knowledge.ts";
-import { GitFork } from "lucide-react";
-import { Team } from "./Team.tsx";
-import { UsersRound } from "lucide-react";
 import {
   Palette as SearchPalette,
   Organize,
@@ -12,25 +7,12 @@ import type { Hit } from "./search.ts";
 import { links as assetLinks } from "./production.ts";
 import { Overview, remember, type Project } from "./Overview.tsx";
 import { LayoutDashboard } from "lucide-react";
-import { GDScriptView } from "./GDScriptView.tsx";
-import { AssetLab } from "./AssetLab.tsx";
-import { Images } from "lucide-react";
-import { Blueprints } from "./Blueprints.tsx";
-import { Spline } from "lucide-react";
-import { Playtests } from "./Playtests.tsx";
-import { Timer } from "lucide-react";
-import { GameplayView } from "./GameplayView.tsx";
-import { Workflow } from "lucide-react";
 import { UnityView, AssetSelection } from "./UnityView.tsx";
 import { PanelsTopLeft } from "lucide-react";
-import { ArchitectureView } from "./ArchitectureView.tsx";
-import { Waypoints } from "lucide-react";
 import { Production } from "./Production.tsx";
 import { Columns3, ListPlus } from "lucide-react";
 import { DesignView } from "./DesignView.tsx";
 import { BookOpen } from "lucide-react";
-import { Health } from "./Health.tsx";
-import { Activity } from "lucide-react";
 import {
   desktop,
   nativeFolder,
@@ -43,22 +25,9 @@ import {
 } from "./desktop.ts";
 import { Timeline, type Session } from "./Timeline.tsx";
 import { History } from "lucide-react";
-import { WorldView } from "./WorldView.tsx";
-import { Graph } from "./NetworkView.tsx";
-import { catalog, groups } from "./content.ts";
 import { useMemo, useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  Gamepad2,
-  Users,
-  Skull,
-  Swords,
-  Package,
-  MapPin,
-  Zap,
-  ChevronsUp,
-  Settings,
-  CircleHelp,
   Layers,
   Boxes,
   Image,
@@ -79,7 +48,6 @@ import {
   PanelRight,
   ArrowUpRight,
   Mountain,
-  ScanLine,
   ChevronRight,
 } from "lucide-react";
 import "@fontsource-variable/inter/index.css";
@@ -138,18 +106,7 @@ function App() {
     [error, E] = useState(""),
     [limit, M] = useState(60),
     [busy, B] = useState(false);
-  const [category, setCategory] = useState("All");
-  const content = page === "Game content";
-  const entries = useMemo(
-    () =>
-      content && index
-        ? catalog(index.assets)
-        : new Map<string, { group: string; reason: string; image?: Asset }>(),
-    [content, index],
-  );
-  const [impactPath, setImpactPath] = useState("");
   const [initialTask, linkTask] = useState("");
-  const [location, setLocation] = useState("");
   const [session, save] = useState<Session>({ local: [] });
   const [recent, setRecent] = useState<string[]>([]);
   const [stored, setStored] = useState<Saved>();
@@ -178,17 +135,11 @@ function App() {
       const files = await target.files();
       if (!files.length && target !== demo)
         throw Error("Choose a Unity, Godot or Unreal project root.");
-      const next = await scan(
-        files.filter((f) => f.path !== graphFile),
-        auto ? index : undefined,
-      );
-      next.graph = files.find((f) => f.path === graphFile);
+      const next = await scan(files, auto ? index : undefined);
       E("");
       if (
         auto &&
         index &&
-        next.graph?.modified === index.graph?.modified &&
-        next.graph?.size === index.graph?.size &&
         next.engine === index.engine &&
         next.cache.size === index.cache.size &&
         next.assets.size === index.assets.size &&
@@ -233,7 +184,6 @@ function App() {
           sessions.current.set(folder, session);
           save(sessions.current.get(target) ?? { local: [] });
         }
-        setLocation("");
         P("");
         filter("All assets");
         if (stay) V("Overview");
@@ -327,26 +277,13 @@ function App() {
     P("");
   }
   const all = Array.from(index?.assets.values() ?? []);
-  const counts = new Map<string, number>();
-  for (const item of entries.values())
-    counts.set(item.group, (counts.get(item.group) ?? 0) + 1);
   const shown = all.filter(
     (a) =>
-      (content
-        ? entries.has(a.path) &&
-          (category === "All" || entries.get(a.path)?.group === category)
-        : kind === "All assets" || a.kind === kind) &&
+      (kind === "All assets" || a.kind === kind) &&
       a.path.toLowerCase().includes(query.toLowerCase()),
   );
-  if (content)
-    shown.sort(
-      (a, b) =>
-        Number(!!entries.get(b.path)?.image) -
-        Number(!!entries.get(a.path)?.image),
-    );
   const current = shown.find((a) => a.path === path) ?? shown[0];
   function follow(p: string) {
-    if (content) V("Library");
     K("All assets");
     Q("");
     P(p);
@@ -364,36 +301,17 @@ function App() {
       );
     });
   }
-  const pages: string[] = [
-    "Overview",
-    "Design map",
-    "Library",
-    "Production",
-    "Team",
-    "Game content",
-    engine === "Godot" ? "GDScript" : "Gameplay analysis",
-    "Playtests",
-    "Asset lab",
-    "Blueprints",
-    "Design document",
-    "Unity Editor",
-    "World explorer",
-    "Project graph",
-    "Dependencies",
-    "Development history",
-    "Project health",
-    "Scan report",
-  ];
-  const available = pages.filter(
-    (v) =>
-      unity ||
-      ![
-        "Unity Editor",
-        "Gameplay analysis",
-        "Playtests",
-        "Project health",
-      ].includes(v),
-  );
+  const workspace = [
+    ["Overview", LayoutDashboard],
+    ["Library", Boxes],
+    ["Production", Columns3],
+    ["Design document", BookOpen],
+    ["Unity Editor", PanelsTopLeft],
+    ["Development history", History],
+  ] as const;
+  const available = workspace
+    .map(([name]) => name)
+    .filter((name) => unity || name !== "Unity Editor");
   const organization = useOrganization(folder);
   const ids = useMemo(
     () => (index ? assetLinks(index.assets).byPath : new Map<string, string>()),
@@ -421,7 +339,6 @@ function App() {
   }, [busy, index]);
   function jumpTo(hit: Hit) {
     linkTask("");
-    setImpactPath("");
     if (hit.asset) {
       follow(hit.asset.path);
       V("Library");
@@ -432,23 +349,13 @@ function App() {
         filter("All assets");
         return;
       }
-      if (hit.title === "Game content") {
-        setCategory("All");
-        filter("All assets");
-      }
       V(hit.title);
       return;
     }
-    const next =
-      hit.scope === "Design"
-        ? "Design document"
-        : hit.scope === "Blueprints"
-          ? "Blueprints"
-          : "Production";
+    const next = hit.scope === "Design" ? "Design document" : "Production";
     setTarget((old) => ({ page: next, hit, seq: (old?.seq ?? 0) + 1 }));
     V(next);
   }
-  const warnings = index?.warnings ?? [];
   return (
     <>
       {searching && index && (
@@ -525,41 +432,13 @@ function App() {
             Search
             <small>{/Mac/.test(navigator.platform) ? "⌘ K" : "Ctrl K"}</small>
           </button>
-          {pages.map((v, i) => {
+          {workspace.map(([v, Icon]) => {
             if (!available.includes(v)) return null;
-            const Icon = [
-              LayoutDashboard,
-              GitFork,
-              Boxes,
-              Columns3,
-              UsersRound,
-              Gamepad2,
-              Workflow,
-              Timer,
-              Images,
-              Spline,
-              BookOpen,
-              PanelsTopLeft,
-              MapPin,
-              Waypoints,
-              Network,
-              History,
-              Activity,
-              ScanLine,
-            ][i];
             return (
               <button
                 key={v}
                 className={page === v ? "active" : ""}
                 onClick={() => {
-                  if (v === "Game content") {
-                    setCategory("All");
-                    K("All assets");
-                    Q("");
-                    P("");
-                    M(60);
-                  } else if (content && current) P(current.path);
-                  setImpactPath("");
                   linkTask("");
                   V(v);
                 }}
@@ -603,13 +482,7 @@ function App() {
           {error && <p role="alert">{error}</p>}
           <h1>
             {page === "Library" ? "Asset library" : page}{" "}
-            <small>
-              {page === "Library" || content
-                ? shown.length
-                : page === "Scan report"
-                  ? warnings.length
-                  : null}
-            </small>
+            <small>{page === "Library" ? shown.length : null}</small>
           </h1>
           {page === "Overview" && index ? (
             <Overview
@@ -638,55 +511,8 @@ function App() {
               switchTo={(p) => void load(true, false, p.root, p, true)}
               add={() => void load(true, false, undefined, undefined, true)}
             />
-          ) : page === "GDScript" && index ? (
-            <GDScriptView
-              assets={index.assets}
-              open={(p) => {
-                follow(p);
-                V("Library");
-              }}
-            />
-          ) : page === "Gameplay analysis" && index ? (
-            <GameplayView
-              assets={index.assets}
-              project={folder.name}
-              open={(p) => {
-                follow(p);
-                V("Library");
-              }}
-            />
-          ) : page === "Playtests" ? (
-            <Playtests key={folder.root ?? folder.name} folder={folder} />
           ) : page === "Unity Editor" ? (
             <UnityView key={folder.root} root={folder.root} />
-          ) : page === "Project graph" && index ? (
-            <ArchitectureView
-              assets={index.assets}
-              initial={impactPath}
-              open={(p) => {
-                follow(p);
-                V("Library");
-              }}
-            />
-          ) : page === "Design map" && index ? (
-            <KnowledgeView
-              key={folder.root ?? folder.name}
-              source={index.graph}
-            />
-          ) : page === "Team" && index ? (
-            <Team
-              folder={folder}
-              assets={index.assets}
-              initial={path}
-              board={() => {
-                linkTask("");
-                V("Production");
-              }}
-              open={(p) => {
-                follow(p);
-                V("Library");
-              }}
-            />
           ) : page === "Production" && index ? (
             <Production
               key={JSON.stringify([folder.root ?? folder.name, target?.seq])}
@@ -695,29 +521,6 @@ function App() {
               index={index}
               Preview={Preview}
               initial={initialTask}
-              open={(p) => {
-                follow(p);
-                V("Library");
-              }}
-            />
-          ) : page === "Asset lab" && index ? (
-            <AssetLab
-              key={folder.root ?? folder.name}
-              assets={index.assets}
-              initial={path}
-              root={folder.root}
-              log={unity ? (stored?.log ?? "") : ""}
-              open={(p) => {
-                follow(p);
-                V("Library");
-              }}
-            />
-          ) : page === "Blueprints" && index ? (
-            <Blueprints
-              key={JSON.stringify([folder.root ?? folder.name, target?.seq])}
-              initial={target?.hit.id}
-              folder={folder}
-              assets={index.assets}
               open={(p) => {
                 follow(p);
                 V("Library");
@@ -732,16 +535,7 @@ function App() {
               Preview={Preview}
               open={(p) => {
                 follow(p);
-                V("Dependencies");
-              }}
-            />
-          ) : page === "Project health" && index ? (
-            <Health
-              index={index}
-              Preview={Preview}
-              open={(p) => {
-                follow(p);
-                V("Dependencies");
+                V("Library");
               }}
             />
           ) : page === "Development history" && index ? (
@@ -756,82 +550,8 @@ function App() {
               session={session}
               save={save}
             />
-          ) : page === "World explorer" && index ? (
-            <WorldView
-              path={location}
-              setPath={setLocation}
-              assets={index.assets}
-              Preview={Preview}
-              open={(p) => {
-                follow(p);
-                V("Dependencies");
-              }}
-            />
-          ) : page === "Scan report" ? (
-            <>
-              <p>
-                {all.length} assets, {warnings.length} scan warnings
-              </p>
-              {warnings.map((w, i) => (
-                <p key={i}>{w}</p>
-              ))}
-              <h3>Unresolved references</h3>
-              <p>
-                {unity
-                  ? "These may point to packages outside Assets."
-                  : engine === "Godot"
-                    ? "Literal targets missing from indexed resources. Dynamic paths and binary resources are not resolved."
-                    : "Unreal binary package dependencies are not inspected."}
-              </p>
-              {all
-                .filter((a) => a.unknown.length)
-                .map((a) => (
-                  <details key={a.path}>
-                    <summary>{a.path}</summary>
-                    {a.unknown.map((id) => (
-                      <p key={id}>{id}</p>
-                    ))}
-                  </details>
-                ))}
-            </>
           ) : (
             <>
-              {content && (
-                <div className="categories">
-                  {["All", ...groups].map((group, i) => {
-                    const Icon = [
-                      Layers,
-                      Users,
-                      Skull,
-                      Swords,
-                      Package,
-                      MapPin,
-                      Zap,
-                      ChevronsUp,
-                      Settings,
-                      CircleHelp,
-                    ][i];
-                    return (
-                      <button
-                        key={group}
-                        aria-pressed={category === group}
-                        onClick={() => {
-                          setCategory(group);
-                          Q("");
-                          P("");
-                          M(60);
-                        }}
-                      >
-                        <Icon />
-                        {group}
-                        <small>
-                          {i ? (counts.get(group) ?? 0) : entries.size}
-                        </small>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
               <div className="tools">
                 <div className="search">
                   <Search />
@@ -846,24 +566,22 @@ function App() {
                     }}
                   />
                 </div>
-                {(page === "Library" || content) && (
-                  <div className="toggle">
-                    <button
-                      title="Grid"
-                      aria-pressed={!list}
-                      onClick={() => L(false)}
-                    >
-                      <LayoutGrid />
-                    </button>
-                    <button
-                      title="List"
-                      aria-pressed={list}
-                      onClick={() => L(true)}
-                    >
-                      <List />
-                    </button>
-                  </div>
-                )}
+                <div className="toggle">
+                  <button
+                    title="Grid"
+                    aria-pressed={!list}
+                    onClick={() => L(false)}
+                  >
+                    <LayoutGrid />
+                  </button>
+                  <button
+                    title="List"
+                    aria-pressed={list}
+                    onClick={() => L(true)}
+                  >
+                    <List />
+                  </button>
+                </div>
               </div>
               {!current ? (
                 <p>
@@ -872,8 +590,6 @@ function App() {
                     Show all assets
                   </button>
                 </p>
-              ) : page === "Dependencies" ? (
-                <Graph assets={index!.assets} root={current} follow={follow} />
               ) : (
                 <>
                   <div className={list ? "rows" : "grid"}>
@@ -885,18 +601,9 @@ function App() {
                         className="card"
                         onClick={() => P(a.path)}
                       >
-                        <Preview a={entries.get(a.path)?.image ?? a} />
-                        {content && (
-                          <small className="tag">
-                            {entries.get(a.path)?.group}
-                          </small>
-                        )}
+                        <Preview a={a} />
                         <div className="caption">
-                          <span>
-                            {content
-                              ? nameOf(a.path).replace(/\.[^.]+$/, "")
-                              : nameOf(a.path)}
-                          </span>
+                          <span>{nameOf(a.path)}</span>
                           <small title="Used by">
                             <Network />
                             {a.usedBy.length}
@@ -913,136 +620,78 @@ function App() {
             </>
           )}
         </main>
-        {current &&
-          page !== "Overview" &&
-          page !== "Playtests" &&
-          page !== "GDScript" &&
-          page !== "Gameplay analysis" &&
-          page !== "Unity Editor" &&
-          page !== "Project graph" &&
-          page !== "Design map" &&
-          page !== "Team" &&
-          page !== "Production" &&
-          page !== "Asset lab" &&
-          page !== "Blueprints" &&
-          page !== "Design document" &&
-          page !== "Project health" &&
-          page !== "Development history" &&
-          page !== "World explorer" &&
-          page !== "Scan report" && (
-            <aside key={current.path}>
-              <h3>
-                <PanelRight />
-                Inspector
-              </h3>
-              <Preview a={entries.get(current.path)?.image ?? current} />
-              <h2>{nameOf(current.path)}</h2>
-              <p>{current.path}</p>
-              <button
-                className="feedbackLink"
-                onClick={() => {
-                  P(current.path);
-                  V("Team");
-                }}
-              >
-                Asset feedback
-              </button>
-              <Organize store={organization} id={ids.get(current.path)!} />
-              {unity && folder.root && (
-                <AssetSelection root={folder.root} path={current.path} />
-              )}
-              <button
-                className="outline"
-                onClick={() => {
-                  setImpactPath(current.path);
-                  V("Project graph");
-                }}
-              >
-                <Waypoints />
-                Analyze impact
-              </button>
-              <button
-                className="outline"
-                onClick={() => {
-                  linkTask(current.path);
-                  V("Production");
-                }}
-              >
-                <ListPlus />
-                Create task
-              </button>
-              {content && (
-                <div className="evidence">
-                  <b>{entries.get(current.path)?.group}</b>
-                  <p>{entries.get(current.path)?.reason}</p>
-                  {entries.get(current.path)?.image && (
-                    <small>Preview from linked sprite</small>
-                  )}
-                </div>
-              )}
-              <hr />
-              <div className="meta">
-                Type <b>{current.kind}</b>
-              </div>
-              <div className="meta">
-                Size{" "}
-                <b>
-                  {current.size < 1024
-                    ? current.size + " B"
-                    : (current.size / 1024).toFixed(1) + " KB"}
-                </b>
-              </div>
-              {unity ? (
+        {current && page === "Library" && (
+          <aside key={current.path}>
+            <h3>
+              <PanelRight />
+              Inspector
+            </h3>
+            <Preview a={current} />
+            <h2>{nameOf(current.path)}</h2>
+            <p>{current.path}</p>
+            <Organize store={organization} id={ids.get(current.path)!} />
+            {unity && folder.root && (
+              <AssetSelection root={folder.root} path={current.path} />
+            )}
+            <button
+              className="outline"
+              onClick={() => {
+                linkTask(current.path);
+                V("Production");
+              }}
+            >
+              <ListPlus />
+              Create task
+            </button>
+            <hr />
+            <div className="meta">
+              Type <b>{current.kind}</b>
+            </div>
+            <div className="meta">
+              Size{" "}
+              <b>
+                {current.size < 1024
+                  ? current.size + " B"
+                  : (current.size / 1024).toFixed(1) + " KB"}
+              </b>
+            </div>
+            {unity ? (
+              <p>
+                GUID
+                <br />
+                {current.guid ?? "Unavailable"}
+              </p>
+            ) : (
+              <>
                 <p>
-                  GUID
-                  <br />
-                  {current.guid ?? "Unavailable"}
+                  {engine === "Godot" ? "res://" : ""}
+                  {current.path}
                 </p>
-              ) : (
-                <>
+                {engine === "Unreal" && (
                   <p>
-                    {engine === "Godot" ? "res://" : ""}
-                    {current.path}
+                    File inventory only. Unreal package references are
+                    unavailable.
                   </p>
-                  {engine === "Unreal" && (
-                    <p>
-                      File inventory only. Unreal package references are
-                      unavailable.
-                    </p>
-                  )}
-                  {current.declarations && (
-                    <details open>
-                      <summary>
-                        GDScript ({current.declarations.length})
-                      </summary>
-                      {current.declarations.slice(0, 60).map((d) => (
-                        <p key={d.line}>
-                          {d.kind} {d.name} / line {d.line}
-                        </p>
-                      ))}
-                    </details>
-                  )}
-                </>
-              )}
-              <hr />
-              <label>Used by ({current.usedBy.length})</label>
-              {links(current.usedBy)}
-              <label>References ({current.uses.length})</label>
-              {links(current.uses)}
-              {(page === "Library" || content) && (
-                <button
-                  className="outline"
-                  onClick={() => {
-                    P(current.path);
-                    V("Dependencies");
-                  }}
-                >
-                  <Network />
-                  View dependencies
-                </button>
-              )}
-            </aside>
-          )}
+                )}
+                {current.declarations && (
+                  <details open>
+                    <summary>GDScript ({current.declarations.length})</summary>
+                    {current.declarations.slice(0, 60).map((d) => (
+                      <p key={d.line}>
+                        {d.kind} {d.name} / line {d.line}
+                      </p>
+                    ))}
+                  </details>
+                )}
+              </>
+            )}
+            <hr />
+            <label>Used by ({current.usedBy.length})</label>
+            {links(current.usedBy)}
+            <label>References ({current.uses.length})</label>
+            {links(current.uses)}
+          </aside>
+        )}
       </div>
     </>
   );

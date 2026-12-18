@@ -30,14 +30,9 @@ test("open Godot, follow declarations and resource edges, then switch to an Unre
   await expect(page.locator("nav section")).toContainText("Godot 4.4");
   await expect(tab("Unity Editor")).toHaveCount(0);
   await expect(page.locator(".card")).toHaveCount(2);
-  await tab("GDScript").click();
-  await page.getByLabel("Declaration type").selectOption("func");
-  await expect(page.locator(".signal")).toHaveCount(1);
-  await tab("Actors/Runner.gd / line 2").click();
+  await page.getByTitle("Actors/Runner.gd").click();
   await expect(page.locator("aside h2")).toHaveText("Runner.gd");
   await expect(page.locator("aside")).toContainText("Start.tscn");
-  await tab("World explorer").click();
-  await expect(page.locator("main")).toContainText("Start");
   await load("UnrealGame", {
     "Atlas.uproject": '{"EngineAssociation":"5.6"}',
     "Content/Forest.umap": "map",
@@ -98,12 +93,8 @@ test("live directory access reads a Godot root and skips generated folders", asy
   await page.goto("/");
   await page.getByText("Open project").click();
   await expect(page.locator(".card")).toHaveCount(3);
-  await page.getByRole("button", { name: "GDScript", exact: true }).click();
-  await expect(page.locator(".signal")).toHaveCount(10);
   if (process.env.GODOT_PREVIEW)
     await page.screenshot({ path: process.env.GODOT_PREVIEW });
-  await page.getByLabel("Search GDScript").fill("damage");
-  await expect(page.locator(".signal")).toHaveCount(1);
   await page.setViewportSize({ width: 390, height: 840 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     390,

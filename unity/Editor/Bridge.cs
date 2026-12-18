@@ -71,11 +71,10 @@ namespace GameAtlas.Editor
 
         static void Stop()
         {
-            Playtest.Clear();
             SessionState.SetBool(Key, false);
             Objects.Clear();
             if (directory == null) return;
-            foreach (var name in new[] {"pulse", "snapshot", "request", "playtest"})
+            foreach (var name in new[] {"pulse", "snapshot", "request"})
                 try { File.Delete(Path.Combine(directory, name + ".json")); } catch (IOException) {}
         }
 
@@ -108,8 +107,6 @@ namespace GameAtlas.Editor
             {
                 if (directory == null) { directory = DirectoryPath(); Directory.CreateDirectory(directory); }
                 Receive();
-                var recording = Playtest.Poll(Session);
-                if (recording != null) Write("playtest", recording);
                 if (dirty && now >= nextScan)
                 {
                     Write("snapshot", Capture());

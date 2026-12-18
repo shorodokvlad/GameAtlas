@@ -5,7 +5,6 @@ import {
   type Engine,
   type Declaration,
 } from "./engines.ts";
-import { slices, type Rect } from "./media.ts";
 export type Source = {
   path: string;
   size: number;
@@ -27,14 +26,12 @@ export type Asset = Source & {
   kind: Kind;
   declarations?: Declaration[];
   guid?: string;
-  slices?: Rect[];
   uses: string[];
   usedBy: string[];
   unknown: string[];
   requires?: string[];
 };
 export type Index = {
-  graph?: Source;
   engine?: Engine;
   assets: Map<string, Asset>;
   warnings: string[];
@@ -48,7 +45,6 @@ export type Index = {
       refs: string[];
       prerequisites?: string[];
       folder?: boolean;
-      slices?: Rect[];
     }
   >;
 };
@@ -171,8 +167,6 @@ export async function scan(
         cache.set(f.path, {
           stamp,
           refs,
-          slices:
-            meta && text.includes("spriteMode:") ? slices(text) : undefined,
           folder: meta && /^folderAsset:\s*yes/im.test(text),
           prerequisites:
             !meta && /\.(asset|prefab)$/i.test(f.path)
@@ -187,7 +181,6 @@ export async function scan(
   await Promise.all(Array.from({ length: 6 }, worker));
   for (const a of assets.values()) {
     const meta = cache.get(a.path + ".meta");
-    if (meta?.slices?.length) a.slices = meta.slices;
     const id = meta?.refs[0];
     if (!id) {
       warnings.push("No GUID for " + a.path);

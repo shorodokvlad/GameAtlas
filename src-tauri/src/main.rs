@@ -141,9 +141,6 @@ impl Engine {
         if rel.contains('\\') || rel.split('/').any(|s| s.starts_with('.') || s.is_empty()) {
             return false;
         }
-        if !dir && rel == "gameatlas.graph.json" {
-            return true;
-        }
         let top = rel.split('/').next().unwrap();
         match self {
             Self::Unity => allowed(rel) || dir && matches!(rel, "Assets" | "ProjectSettings"),
@@ -333,30 +330,8 @@ async fn historical(
     )?))
 }
 #[tauri::command]
-async fn save_design(text: String, gameplay: Option<bool>) -> Result<bool> {
-    save_export(
-        text,
-        "Markdown",
-        "md",
-        if gameplay.unwrap_or(false) {
-            "Gameplay.md"
-        } else {
-            "Game-design.md"
-        },
-    )
-    .await
-}
-#[tauri::command]
-async fn save_workspace(text: String) -> Result<bool> {
-    save_export(text, "Workspace", "json", "Workspace.gameatlas.json").await
-}
-#[tauri::command]
-async fn save_blueprint(text: String) -> Result<bool> {
-    save_export(text, "Blueprint", "json", "Blueprint.gameatlas.json").await
-}
-#[tauri::command]
-async fn save_playtest(text: String) -> Result<bool> {
-    save_export(text, "Playtest", "json", "Playtest.json").await
+async fn save_design(text: String) -> Result<bool> {
+    save_export(text, "Markdown", "md", "Game-design.md").await
 }
 async fn save_export(text: String, kind: &str, extension: &str, name: &str) -> Result<bool> {
     let Some(file) = rfd::AsyncFileDialog::new()
@@ -376,10 +351,6 @@ async fn save_export(text: String, kind: &str, extension: &str, name: &str) -> R
     Ok(true)
 }
 mod editor;
-#[tauri::command]
-async fn playtest(lib: State<'_, Library>, root: PathBuf) -> Result<serde_json::Value> {
-    editor::playtest(&lib, &root)
-}
 #[tauri::command]
 async fn editor_poll(
     lib: State<'_, Library>,
@@ -415,10 +386,6 @@ fn main() {
             tree,
             historical,
             save_design,
-            save_workspace,
-            save_blueprint,
-            save_playtest,
-            playtest,
             editor_poll,
             editor_select
         ])

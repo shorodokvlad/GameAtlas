@@ -34,7 +34,6 @@ test("search combines words, tags and asset filters and keeps a unique GUID acro
         milestones: [],
       },
       {},
-      { version: 1, cards: [], wires: [] },
     );
   };
   const f = {

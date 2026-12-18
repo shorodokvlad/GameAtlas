@@ -12,12 +12,7 @@ test("project text never introduces middle dots or bullet separators", () => {
       "src-tauri/src/**/*",
     ],
     {
-      exclude: [
-        "scripts/roslyn/bin/**",
-        "scripts/roslyn/obj/**",
-        "node_modules/**",
-        "src-tauri/target/**",
-      ],
+      exclude: ["node_modules/**", "src-tauri/target/**"],
     },
   );
   const prohibited = new RegExp(

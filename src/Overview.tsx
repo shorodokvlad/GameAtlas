@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useRef, useEffect, useMemo, useState } from "react";
 import {
   ArrowUpRight,
   ArrowUp,
@@ -219,6 +219,7 @@ export function Overview({
     copy.splice(i + by, 0, ...copy.splice(i, 1));
     update(copy);
   }
+  const explanation = useRef<HTMLDetailsElement>(null);
   const issueCount =
     r.unresolved.length +
     r.late.length +
@@ -243,7 +244,7 @@ export function Overview({
     ...index.warnings.slice(0, 6).map((title) => ({
       title,
       tag: "Scan warning",
-      click: () => go("Scan report"),
+      click: () => filter("All assets"),
     })),
   ];
   return (
@@ -286,7 +287,13 @@ export function Overview({
         </p>
       )}
       <div className="ovStats">
-        <button onClick={() => go("Scan report")}>
+        <button
+          onClick={() => {
+            if (explanation.current) {
+              explanation.current.open = !explanation.current.open;
+            }
+          }}
+        >
           <HeartPulse />
           Health score<b>{r.score ?? "N/A"}</b>
           <small>
@@ -311,7 +318,7 @@ export function Overview({
           <small>{size(r.codeBytes)} of code</small>
         </button>
       </div>
-      <details>
+      <details ref={explanation}>
         <summary>How health is scored</summary>
         <p>
           Start at 100. Deduct 5 per unresolved link (up to 40), 2 per scan
@@ -407,11 +414,7 @@ export function Overview({
                     <small className="ovAlert">{a.tag}</small>
                   </button>
                 ))}
-                {issueCount > 6 && (
-                  <p>
-                    {issueCount - 6} more flags in Production and Scan report
-                  </p>
-                )}
+                {issueCount > 6 && <p>{issueCount - 6} more flags</p>}
                 {index.engine === "Unreal" && (
                   <p>Binary package references are unavailable.</p>
                 )}

@@ -2,10 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Star, Search, X, Bookmark, ArrowUpRight } from "lucide-react";
 import { readNotes } from "./DesignView.tsx";
 import { readPlan } from "./Production.tsx";
-import { readBlueprint } from "./Blueprints.tsx";
 import { demo } from "./demo.ts";
 import { groups } from "./content.ts";
-import { links } from "./production.ts";
 import { kinds, type Asset } from "./indexer.ts";
 import type { Folder } from "./folder.ts";
 import {
@@ -163,12 +161,7 @@ export function Palette({
       milestones: [],
     });
     const notes = get("Design", () => readNotes(folder), {});
-    const blueprint = get(
-      "Blueprints",
-      () => readBlueprint(folder, links(assets).byPath),
-      { version: 1, cards: [], wires: [] },
-    );
-    return { rows: records(assets, plan, notes, blueprint), failed };
+    return { rows: records(assets, plan, notes), failed };
   }, [folder, assets]);
   const commands = useMemo(
     () =>
@@ -270,7 +263,6 @@ export function Palette({
             "Tasks",
             "Milestones",
             "Design",
-            "Blueprints",
             "Commands",
           ])}
           {select("kind", "All types", kinds)}

@@ -32,7 +32,7 @@ test("mark an asset, combine filters and restore a saved search after reload", a
   await page.keyboard.press("Enter");
   await expect(page.locator("aside h2")).toHaveText("Ash Knight.png");
 });
-test("palette opens workspace commands and exact production, design and blueprint records", async ({
+test("palette opens workspace commands and exact production and design records", async ({
   page,
 }) => {
   await page.goto("/");
@@ -48,8 +48,6 @@ test("palette opens workspace commands and exact production, design and blueprin
     "Polish shield animation",
   );
   await page.getByRole("button", { name: "Close", exact: true }).click();
-  await jump("Shadow step");
-  await expect(page.getByLabel("Node name")).toHaveValue("Shadow step");
   await jump("Design document");
   await page
     .getByLabel("Description", { exact: true })

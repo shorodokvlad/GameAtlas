@@ -21,9 +21,9 @@ These rules apply throughout the repository. Read [README.md](README.md) and the
 ## Code and data
 
 - Use strict TypeScript with React for the interface and Rust for the Tauri backend. Format changed TypeScript, CSS and JSON with Prettier and Rust with cargo fmt. Avoid unrelated formatting changes.
-- Keep scanning in `src/indexer.ts`, classification in `src/content.ts`, scene traversal in `src/world.ts`, analysis in `src/analysis.ts`, and document generation in `src/design.ts`. Keep these modules independent of rendering and native APIs.
+- Keep scanning in `src/indexer.ts`, classification in `src/content.ts`, scene traversal in `src/world.ts`, and document generation in `src/design.ts`. Keep these modules independent of rendering and native APIs.
 - Keep native calls in the desktop integration layer and validate access in `src-tauri/src/main.rs`. Restrict reads to registered project roots. Reject traversal and symlink escapes. Pass Git arguments directly without a shell. Never fetch, check out, stage or commit in a selected game repository.
-- Respect the scanner's file size and concurrency limits. Bound graph expansion, deduplicate nodes and handle cycles. Test duplicate GUIDs, unresolved references, cache invalidation and missing files when changing indexing.
+- Respect the scanner's file size and concurrency limits. Bound scene traversal and handle cycles. Test duplicate GUIDs, unresolved references, cache invalidation and missing files when changing indexing.
 - Keep project state isolated. Preserve unique GUID identity across renames and use paths for ambiguous or absent GUIDs. Protect existing snapshots and notes when changing storage formats. Keep development notes out of exports unless explicitly included.
 - Use npm and the checked-in lockfiles. Commit dependency changes together with their lockfile updates. Avoid dependencies for small tasks the existing stack handles.
 

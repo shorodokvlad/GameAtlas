@@ -100,3 +100,46 @@ test("browser projects can restore a plan after reopening the folder", async ({
   await page.getByText("Confirm deletion").click();
   await expect(page.locator(".task")).toHaveCount(0);
 });
+test("opening and editing an older plan preserves its original data", async ({
+  page,
+}) => {
+  const original = JSON.stringify({
+    tasks: [
+      {
+        id: "old",
+        title: "Original task",
+        description: "",
+        feature: "",
+        status: "Backlog",
+        priority: "Low",
+        due: "",
+        asset: "",
+        path: "",
+        milestone: "",
+      },
+    ],
+    milestones: [],
+    comments: [{ body: "Keep me" }],
+  });
+  await page.addInitScript((saved) => {
+    if (!localStorage.getItem("atlas.production.v1:sample"))
+      localStorage.setItem("atlas.production.v1:sample", saved);
+  }, original);
+  await page.goto("/");
+  const board = async () => {
+    await page.getByRole("button", { name: "Production", exact: true }).click();
+    await page.getByRole("button", { name: "Board", exact: true }).click();
+  };
+  await board();
+  await page.getByLabel("Edit Original task").click();
+  await page.getByLabel("Task title").fill("Revised task");
+  await page.getByText("Save task").click();
+  await page.reload();
+  await board();
+  await expect(page.getByLabel("Edit Revised task")).toBeVisible();
+  expect(
+    await page.evaluate(() =>
+      localStorage.getItem("atlas.production.v1:sample"),
+    ),
+  ).toBe(original);
+});

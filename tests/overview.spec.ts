@@ -10,6 +10,9 @@ test("dashboard reflects planning changes and remembers widget order", async ({
   await overview.click();
   await expect(page.locator(".ovStats")).toContainText("90");
   await expect(page.locator(".ovStats")).toContainText("25%");
+  await page.locator(".ovStats button").first().click();
+  await expect(page.getByText(/Start at 100/)).toBeVisible();
+  await page.locator(".ovStats button").first().click();
   await page.locator(".ovChart button").first().click();
   await expect(page.locator(".ovChart button").first()).toHaveAttribute(
     "aria-pressed",
