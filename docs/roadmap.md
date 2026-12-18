@@ -27,9 +27,9 @@ Keep the seven existing workspaces. Put exploration and review inside Design doc
 
 ## Stage 6 - Unlock requirements and scenario testing
 
-- [ ] Let designers supply temporary property values and compare two scenarios without changing published data.
-- [ ] Evaluate comparisons and nested All, Any and Not groups. Explain satisfied, unmet and unknown conditions with their evidence.
-- [ ] Separate eligibility, affordability and actual acquisition when the source establishes those distinctions. Show missing inputs and unsupported rules explicitly.
+- [x] Let designers supply temporary property values and compare two scenarios without changing published data.
+- [x] Evaluate comparisons and nested All, Any and Not groups. Explain satisfied, unmet and unknown conditions with their evidence.
+- [x] Separate eligibility, affordability and actual acquisition when the source establishes those distinctions. Show missing inputs and unsupported rules explicitly.
 
 **Done when** changing Forge tier from 1 to 2 changes purchase eligibility without claiming the player owns the annex. Encore tests cover alternative conditions, negation, false, zero and missing inputs. Reset restores the original view.
 

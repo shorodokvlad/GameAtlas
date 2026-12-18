@@ -231,8 +231,9 @@ GameAtlas reads the project's published `.gameatlas/knowledge.json` separately f
 - Switch to **Progression graph** (or choose **Open in graph** from an entity) to inspect the selected entity and its immediate neighbors. Expand depth one hop at a time, show all entities including isolated nodes, filter by link type, system or evidence confidence, and zoom, pan or reset the canvas.
 - Directed relationships appear as solid arrows and condition references as dashed arrows with `All`, `Any` and `Not` group logic and `observed` or `inferred` labels. Cycles remain navigable without duplicating layout nodes.
 - Use `Tab` and the arrow keys on the canvas (`Enter` to focus, `E` to expand, `+` / `-` to zoom, `0` to reset) or inspect the synchronized text view beside the graph.
+- Switch to **Scenario tester** (or choose **Test scenarios** from an entity) to supply temporary values for Scenario A and Scenario B without editing `.gameatlas/knowledge.json`. Nested `All`, `Any` and `Not` groups evaluate using three-valued logic (`Satisfied`, `Unmet`, `Unknown`) and list missing inputs or unsupported comparisons explicitly. Rule eligibility, documented costs and player acquisition remain separate unless the source connects them. Choose **Reset scenarios** to restore documented baselines.
 
-In Tin Town, **Forge** makes **Glass Annex** available for purchase at tier 2. The price is 450 tokens. These are separate facts. GameAtlas displays the recorded rules without simulating player progress.
+In Tin Town, **Forge** makes **Glass Annex** available for purchase at tier 2. The price is 450 tokens. These are separate facts. Scenario testing shows how tier 2 satisfies purchase eligibility without evaluating affordability or claiming the player owns the annex.
 
 ## Game knowledge format
 
