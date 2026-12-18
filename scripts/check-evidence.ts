@@ -16,6 +16,18 @@ function checkPointer(value: unknown, pointer: string) {
   }
 }
 
+export function sourcePath(base: string, file: string) {
+  if (file.split("/").some((part) => part.startsWith(".")))
+    throw Error("Hidden sources are excluded");
+  const path = resolve(base, file);
+  if (realpathSync(path) !== path)
+    throw Error("Symlink or noncanonical source");
+  const info = statSync(path);
+  if (!info.isFile() || info.size > 16 * 1024 * 1024)
+    throw Error("Expected a source file of at most 16 MiB");
+  return path;
+}
+
 // The shared parser has already rejected absolute paths and traversal.
 // Group citations so a large source is read once and can then be released.
 export function checkEvidence(root: string, graph: GameKnowledge) {
@@ -31,14 +43,7 @@ export function checkEvidence(root: string, graph: GameKnowledge) {
   }
   for (const [file, refs] of files) {
     try {
-      if (file.split("/").some((part) => part.startsWith(".")))
-        throw Error("Hidden sources are excluded");
-      const path = resolve(base, file);
-      if (realpathSync(path) !== path)
-        throw Error("Symlink or noncanonical source");
-      const info = statSync(path);
-      if (!info.isFile() || info.size > 16 * 1024 * 1024)
-        throw Error("Expected a source file of at most 16 MiB");
+      const path = sourcePath(base, file);
       if (!refs.some((r) => r.line !== undefined || r.pointer !== undefined))
         continue;
       const text = new TextDecoder("utf-8", { fatal: true }).decode(

@@ -5,7 +5,7 @@ const id = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/);
 const text = z.string().min(1).max(4096).regex(/\S/);
 const scalar = z.union([z.boolean(), z.number(), text]);
 
-const location = {
+export const location = {
   file: z
     .string()
     .max(1024)
