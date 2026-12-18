@@ -14,9 +14,9 @@ open src-tauri/target/release/bundle/macos/GameAtlas.app
 
 The app embeds the frontend and runs without a development server. This build is for local use. It has no Developer ID signature or Apple notarization.
 
-Select a trusted Unity project root with **Open project**. The app remembers your recent folders and opens the last selection on launch. Choose another project from the header. If a folder moves, select its new location. The watcher monitors Assets, coalescing changes about every 700 ms. The periodic refresh remains a fallback. Symlinks are skipped.
+Select a trusted game project root with **Open project**. The app remembers your recent folders and opens the last selection on launch. Choose another project from the header. If a folder moves, select its new location. The watcher monitors Assets for Unity and the project root for Godot and Unreal, coalescing changes about every 700 ms. The periodic refresh remains a fallback. Symlinks are skipped.
 
-Under **Development history**, use **Snapshots** for manual captures or **Git commits** for the most recent 20 first-parent commits affecting Assets. The app checks local history every 20 seconds using /usr/bin/git. It does not fetch, switch branches, stage or commit changes. The initial scan may take time on large projects. Projects without Git can still use snapshots.
+In Unity projects, under **Development history**, use **Snapshots** for manual captures or **Git commits** for the most recent 20 first-parent commits affecting Assets. The app checks local history every 20 seconds using /usr/bin/git. It does not fetch, switch branches, stage or commit changes. The initial scan may take time on large projects. Projects without Git can still use snapshots.
 
 Recent paths, snapshot metadata and cached Git history are stored per user under `~/Library/Application Support/dev.gameatlas.desktop/`. Project history is keyed by absolute folder path. Treat this local data as private. Imported timelines remain temporary.
 
@@ -33,7 +33,35 @@ npm run dev
 
 Open the loopback address printed by Vite. Try the built-in Emberfall sample by choosing **Ash Knight.png → View dependencies → Ash Knight.prefab → Forest.unity**. The sample is synthetic and generated in memory.
 
-Choose **Open project** and select the Unity root containing Assets and ProjectSettings. Search by relative path, filter by type, and select any card for its direct references. The number beside each filename counts directly referencing assets. Scan report lists warnings and unresolved identifiers.
+Choose **Open project** and select the project root listed under [engine support](#engine-support). Search by relative path, filter by type, and select any card for its direct references. The number beside each filename counts directly referencing assets. Scan report lists warnings and unresolved identifiers.
+
+## Engine support
+
+Select the project folder itself. GameAtlas checks for a root-level Godot descriptor first, then an Unreal descriptor, then Unity's Assets folder. The sidebar shows the detected engine and the version when available. Godot's version comes from the features list. Unreal displays the descriptor's engine association.
+
+| Engine | Select the folder containing | What GameAtlas reads |
+| --- | --- | --- |
+| Unity | `Assets/` | Asset files, GUID metadata, supported serialized references and ProjectSettings/ProjectVersion.txt |
+| Godot | `project.godot` | Recognized scene, resource, script, shader, media, model, font and translation files |
+| Unreal | A `.uproject` file | Content and Source files, including maps, binary packages and C++ source |
+
+The library, Asset lab, project graph, design document, production board, blueprints and manual snapshots work across engines. Non-Unity projects use relative paths for asset identity. Renames can break saved links. Unity-specific tools include the Editor bridge, Playtests, Gameplay analysis, Project health and automatic Git history.
+
+### Godot
+
+![Emberfall GDScript declarations and source lines](godot.png)
+
+Open **GDScript** and filter by symbol, file or declaration type. Select a source line to inspect the script in the library. **Dependencies** traces external resource paths in text scenes and resources, plus literal GDScript load, preload and quoted extends paths. **World explorer** groups reachable resources by scene. **Scan report** lists literal targets missing from the index.
+
+The scanner reads text files up to 8 MiB. It recognizes common single-line declarations and skips comments and quoted text. Dynamic paths, UID-only links, binary resources and runtime behavior can leave gaps. Hidden directories and generated folders named node_modules, build, dist, bin or obj are excluded.
+
+### Unreal
+
+Open **Library** and filter by Scenes for `.umap` files or Scripts for C++ files. The index lists `.uasset` files under Other. Package contents, Blueprint logic and binary dependencies are unavailable. Use source media files in Asset lab. GameAtlas does not launch the editor.
+
+### Adding an engine
+
+Define root detection, allowed paths, type mapping and text parsing in [engines.ts](../src/engines.ts). The shared [indexer](../src/indexer.ts) caches parsed evidence and rebuilds reverse links. Unity retains its GUID resolution pass. Mirror supported paths in the [desktop reader](../src-tauri/src/main.rs) and add synthetic fixtures for both picker modes, excluded paths, missing references and refresh behavior.
 
 ## Privacy and refresh
 
@@ -41,7 +69,7 @@ In browser mode, project data stays in memory. GameAtlas reads files without edi
 
 Browsers with the directory picker API check for changes every 15 seconds while the tab is visible. This enumerates files again and reuses parsed references by size and modification time. Use Refresh to force a fresh scan. On browsers with only folder input support, Refresh asks you to select the folder again.
 
-## Scope
+## Unity indexing scope
 
 - The index covers non-hidden files under Assets and reads ProjectSettings/ProjectVersion.txt for the Unity version.
 - Links come from GUIDs in Unity metadata and supported serialized text formats. Binary data, files over 8 MiB for reference parsing, runtime loads and code-generated relationships can leave gaps. An unresolved reference may point into a package. A zero count does not prove an asset is safe to delete.
