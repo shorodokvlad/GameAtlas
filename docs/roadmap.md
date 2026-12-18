@@ -19,9 +19,9 @@ Keep the seven existing workspaces. Put exploration and review inside Design doc
 
 ## Stage 5 - Visual progression graph
 
-- [ ] Add a graph view linked to the existing entity selection. Start with the selected entity and its immediate neighbors, then allow expansion, filtering, zoom and reset.
-- [ ] Show directed relationships and condition references separately. Display group logic, evidence and inference labels. Keep cycles navigable and include isolated entities.
-- [ ] Provide keyboard navigation and a synchronized text view.
+- [x] Add a graph view linked to the existing entity selection. Start with the selected entity and its immediate neighbors, then allow expansion, filtering, zoom and reset.
+- [x] Show directed relationships and condition references separately. Display group logic, evidence and inference labels. Keep cycles navigable and include isolated entities.
+- [x] Provide keyboard navigation and a synchronized text view.
 
 **Done when** a designer can trace Forge to Glass Annex, inspect the tier requirement and find the price separately. Encore's audio routing must remain routing even when drawn with the same graph controls.
 

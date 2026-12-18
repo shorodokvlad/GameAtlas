@@ -57,16 +57,17 @@ function edgeGeometry(
   const dist = Math.hypot(dx, dy) || 1;
   const ux = dx / dist;
   const uy = dy / dist;
-  const padX = nodeWidth / 2 + 6;
-  const padY = nodeHeight / 2 + 6;
-  const startOffset =
-    Math.abs(ux) * padX > Math.abs(uy) * padY
-      ? padX / Math.max(Math.abs(ux), 0.25)
-      : padY / Math.max(Math.abs(uy), 0.25);
-  const sx = from.x + ux * Math.min(startOffset, dist * 0.35);
-  const sy = from.y + uy * Math.min(startOffset, dist * 0.35);
-  const ex = to.x - ux * Math.min(startOffset, dist * 0.35);
-  const ey = to.y - uy * Math.min(startOffset, dist * 0.35);
+  const halfW = nodeWidth / 2 + 8;
+  const halfH = nodeHeight / 2 + 8;
+  const edgePad = Math.min(
+    Math.abs(ux) > 0.001 ? halfW / Math.abs(ux) : Infinity,
+    Math.abs(uy) > 0.001 ? halfH / Math.abs(uy) : Infinity,
+  );
+  const clampedPad = Math.min(edgePad, dist * 0.42);
+  const sx = from.x + ux * clampedPad;
+  const sy = from.y + uy * clampedPad;
+  const ex = to.x - ux * clampedPad;
+  const ey = to.y - uy * clampedPad;
 
   // Keep opposite-direction edges separated on opposite sides of the chord.
   const canonicalSign = edge.from <= edge.to ? 1 : -1;
@@ -168,21 +169,8 @@ export function ProgressionGraph({
   }
 
   function fitView() {
-    if (!graph.nodes.length) return;
-    const minX = Math.min(...graph.nodes.map((n) => n.x)) - nodeWidth / 2 - 48;
-    const maxX = Math.max(...graph.nodes.map((n) => n.x)) + nodeWidth / 2 + 48;
-    const minY = Math.min(...graph.nodes.map((n) => n.y)) - nodeHeight / 2 - 56;
-    const maxY = Math.max(...graph.nodes.map((n) => n.y)) + nodeHeight / 2 + 56;
-    const spanX = Math.max(maxX - minX, 1);
-    const spanY = Math.max(maxY - minY, 1);
-    const nextZoom = Math.max(
-      0.4,
-      Math.min(1.2, Math.min(viewWidth / spanX, viewHeight / spanY)),
-    );
-    const centerX = (minX + maxX) / 2;
-    const centerY = (minY + maxY) / 2;
-    setZoom(Number(nextZoom.toFixed(2)));
-    setPan({ x: -centerX * nextZoom, y: -centerY * nextZoom });
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
   }
 
   function resetView() {
@@ -261,6 +249,26 @@ export function ProgressionGraph({
 
   const relEdges = graph.edges.filter((e) => e.kind === "relationship");
   const condEdges = graph.edges.filter((e) => e.kind === "condition");
+
+  // Auto-center/scale the default camera when nodes exceed the base viewport height or width.
+  const autoCamera = useMemo(() => {
+    if (!graph.nodes.length) return { scale: 1, tx: 0, ty: 0 };
+    const minX = Math.min(...graph.nodes.map((n) => n.x)) - nodeWidth / 2 - 44;
+    const maxX = Math.max(...graph.nodes.map((n) => n.x)) + nodeWidth / 2 + 44;
+    const minY = Math.min(...graph.nodes.map((n) => n.y)) - nodeHeight / 2 - 44;
+    const maxY = Math.max(...graph.nodes.map((n) => n.y)) + nodeHeight / 2 + 44;
+    const spanX = Math.max(maxX - minX, 1);
+    const spanY = Math.max(maxY - minY, 1);
+    const scale = Math.min(1, Math.min(viewWidth / spanX, viewHeight / spanY));
+    return {
+      scale,
+      tx: -((minX + maxX) / 2) * scale,
+      ty: -((minY + maxY) / 2) * scale,
+    };
+  }, [graph.nodes]);
+  const effectiveScale = autoCamera.scale * zoom;
+  const effectiveX = viewWidth / 2 + autoCamera.tx * zoom + pan.x;
+  const effectiveY = viewHeight / 2 + autoCamera.ty * zoom + pan.y;
 
   return (
     <div className="kbGraphView">
@@ -416,7 +424,7 @@ export function ProgressionGraph({
             </defs>
 
             <g
-              transform={`translate(${viewWidth / 2 + pan.x}, ${viewHeight / 2 + pan.y}) scale(${zoom})`}
+              transform={`translate(${effectiveX}, ${effectiveY}) scale(${effectiveScale})`}
             >
               {graph.edges.map((edge) => {
                 const { path, mx, my } = edgeGeometry(edge, nodeMap);

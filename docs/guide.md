@@ -226,6 +226,12 @@ GameAtlas reads the project's published `.gameatlas/knowledge.json` separately f
 - Check **observed** citations against the listed file and line or JSON pointer. An **inferred** citation includes the agent's reasoning. Only indexed project files open in Library.
 - Choose **Open knowledge file** to preview a separate JSON snapshot such as [Tin Town](examples/workshop.json) or [Encore](examples/rhythm.json). Snapshot citations stay plain text. **Return to project** restores the project document. Neither action writes to the project.
 
+![Emberfall progression graph showing Coins and linked trading and quest nodes](graph.png)
+
+- Switch to **Progression graph** (or choose **Open in graph** from an entity) to inspect the selected entity and its immediate neighbors. Expand depth one hop at a time, show all entities including isolated nodes, filter by link type, system or evidence confidence, and zoom, pan or reset the canvas.
+- Directed relationships appear as solid arrows and condition references as dashed arrows with `All`, `Any` and `Not` group logic and `observed` or `inferred` labels. Cycles remain navigable without duplicating layout nodes.
+- Use `Tab` and the arrow keys on the canvas (`Enter` to focus, `E` to expand, `+` / `-` to zoom, `0` to reset) or inspect the synchronized text view beside the graph.
+
 In Tin Town, **Forge** makes **Glass Annex** available for purchase at tier 2. The price is 450 tokens. These are separate facts. GameAtlas displays the recorded rules without simulating player progress.
 
 ## Game knowledge format

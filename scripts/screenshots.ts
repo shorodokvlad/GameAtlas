@@ -63,6 +63,16 @@ try {
           path: "docs/systems.png",
           animations: "disabled",
         });
+        await page
+          .getByRole("button", { name: "Progression graph", exact: true })
+          .click();
+        await page
+          .getByRole("region", { name: "Progression graph canvas" })
+          .waitFor();
+        await page.screenshot({
+          path: "docs/graph.png",
+          animations: "disabled",
+        });
       }
     }
   } finally {
