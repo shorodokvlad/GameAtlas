@@ -47,12 +47,12 @@ test("init preserves agent files, tracks source changes and refuses unsafe graph
   const write = (file: string, text: string) =>
     writeFileSync(join(cwd, file), text);
   const read = (file: string) => readFileSync(join(cwd, file), "utf8");
-  assert.equal(run("init").status, 0);
+  assert.equal(run("init", "--no-discovery").status, 0);
   const skill = ".agents/skills/gameatlas/SKILL.md";
   write(skill, "custom");
   write("physics.lua", "old");
   write(".gameatlas/model.json", JSON.stringify(graph));
-  assert.equal(run("init").status, 0);
+  assert.equal(run("init", "--no-discovery").status, 0);
   assert.equal(read(skill), "custom");
   assert.match(read(".claude/skills/gameatlas/SKILL.md"), /gameatlas/);
   assert.equal(run("sync").status, 0);
@@ -71,3 +71,42 @@ test("init preserves agent files, tracks source changes and refuses unsafe graph
   assert.notEqual(run("sync").status, 0);
   assert.equal(read(graphFile), saved);
 });
+test(
+  "init requests a read-only map, rejects invalid evidence and preserves successful discoveries",
+  { skip: process.platform === "win32" },
+  () => {
+    const cwd = mkdtempSync(join(tmpdir(), "discover-"));
+    const fake = join(cwd, "codex");
+    writeFileSync(
+      fake,
+      `#!/usr/bin/env node
+const args=process.argv.slice(2);
+if(args[0]!=="exec"||args[args.indexOf("--sandbox")+1]!=="read-only"||!args.includes("--output-schema"))process.exit(1);
+console.log(process.env.RESPONSE);
+`,
+      { mode: 0o755 },
+    );
+    writeFileSync(join(cwd, "physics.lua"), "wind = 10");
+    const init = (line: number) =>
+      spawnSync(process.execPath, [resolve("scripts/gameatlas.ts"), "init"], {
+        cwd,
+        encoding: "utf8",
+        env: {
+          ...process.env,
+          PATH: cwd + ":" + process.env.PATH,
+          RESPONSE: JSON.stringify({
+            ...graph,
+            nodes: graph.nodes.map((n) => ({ ...n, line })),
+          }),
+        },
+      });
+    assert.notEqual(init(99).status, 0);
+    const ok = init(1);
+    assert.equal(ok.status, 0, ok.stderr);
+    const file = join(cwd, graphFile);
+    const saved = readFileSync(file, "utf8");
+    assert.equal(knowledge(JSON.parse(saved)).edges.length, 3);
+    assert.match(init(99).stdout, /Preserving/);
+    assert.equal(readFileSync(file, "utf8"), saved);
+  },
+);

@@ -59,7 +59,7 @@ test("watch rebuilds a source change and the desktop bridge updates an open map"
   const cwd = info.outputPath("Orbit");
   await mkdir(cwd, { recursive: true });
   const cli = resolve("scripts/gameatlas.ts");
-  execFileSync(process.execPath, [cli, "init"], { cwd });
+  execFileSync(process.execPath, [cli, "init", "--no-discovery"], { cwd });
   await writeFile(cwd + "/physics.txt", "low gravity");
   await writeFile(
     cwd + "/.gameatlas/build.mjs",

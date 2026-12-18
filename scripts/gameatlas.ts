@@ -12,6 +12,7 @@ import {
 import { resolve, dirname, relative, isAbsolute } from "node:path";
 import { randomUUID, createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
+import { discover } from "./discover.ts";
 import { graphFile, knowledge } from "../src/knowledge.ts";
 const [command, ...args] = process.argv.slice(2);
 const root = realpathSync(".");
@@ -67,13 +68,18 @@ if (
   !["init", "watch", "sync", "status"].includes(command) ||
   (args.length &&
     !(
+      command === "init" &&
+      args.length === 1 &&
+      args[0] === "--no-discovery"
+    ) &&
+    !(
       args.length === 2 &&
       args[0] === "--builder" &&
       ["sync", "watch"].includes(command)
     ))
 )
   throw Error(
-    "Usage: gameatlas init | status | sync | watch [--builder path.mjs]",
+    "Usage: gameatlas init [--no-discovery] | status | sync | watch [--builder path.mjs]",
   );
 if (command === "init") {
   if (!existsSync(model) && existsSync(graphFile))
@@ -82,9 +88,46 @@ if (command === "init") {
   save(dir + "/README.md", guide);
   for (const folder of [".agents", ".claude"])
     save(folder + "/skills/gameatlas/SKILL.md", skill);
-  console.log(
-    "Ask your coding agent to map a design question with the gameatlas skill.",
-  );
+  if (!args.length) {
+    const before = read(model).toString();
+    const existing = existsSync(graphFile)
+      ? read(graphFile).toString()
+      : undefined;
+    if (
+      existsSync(dir + "/build.mjs") ||
+      knowledge(JSON.parse(before)).nodes.length ||
+      (existing !== undefined && knowledge(JSON.parse(existing)).nodes.length)
+    ) {
+      console.log(
+        "Preserving existing design map. Use gameatlas status to review source changes.",
+      );
+      process.exit(0);
+    } else {
+      const g = discover();
+      const lines = new Map<string, number>();
+      for (const n of g.nodes) {
+        if (!lines.has(n.source))
+          lines.set(
+            n.source,
+            read(n.source, 16 * 1024 * 1024)
+              .toString()
+              .split("\n").length,
+          );
+        if (!n.line || n.line > lines.get(n.source)!)
+          throw Error("Invalid evidence line for " + n.source);
+      }
+      if (
+        read(model).toString() !== before ||
+        (existsSync(graphFile) ? read(graphFile).toString() : undefined) !==
+          existing
+      )
+        throw Error("Map changed during discovery. Preserving current files.");
+      const output = json({ ...g, stale: [] });
+      if (Buffer.byteLength(output) > limit)
+        throw Error("Discovered graph exceeds 4 MiB");
+      save(model, json(g), true);
+    }
+  }
 }
 const state = dir + "/sources.json";
 const hash = (file: string) =>
@@ -110,7 +153,7 @@ function run() {
     );
     return;
   }
-  if (command === "init" && existsSync(graphFile)) return;
+  if (command === "init" && args.length && existsSync(graphFile)) return;
   if (!args[1] && command !== "init" && existsSync(dir + "/build.mjs"))
     throw Error(
       "Review .gameatlas/build.mjs and pass --builder .gameatlas/build.mjs to avoid replacing generated results.",
