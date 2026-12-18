@@ -1,3 +1,10 @@
+import {
+  Palette as SearchPalette,
+  Organize,
+  useOrganization,
+} from "./Search.tsx";
+import type { Hit } from "./search.ts";
+import { links as assetLinks } from "./production.ts";
 import { Overview, remember, type Project } from "./Overview.tsx";
 import { LayoutDashboard } from "lucide-react";
 import { GDScriptView } from "./GDScriptView.tsx";
@@ -346,9 +353,101 @@ function App() {
       );
     });
   }
+  const pages: string[] = [
+    "Overview",
+    "Library",
+    "Production",
+    "Game content",
+    engine === "Godot" ? "GDScript" : "Gameplay analysis",
+    "Playtests",
+    "Asset lab",
+    "Blueprints",
+    "Design document",
+    "Unity Editor",
+    "World explorer",
+    "Project graph",
+    "Dependencies",
+    "Development history",
+    "Project health",
+    "Scan report",
+  ];
+  const available = pages.filter(
+    (v) =>
+      unity ||
+      ![
+        "Unity Editor",
+        "Gameplay analysis",
+        "Playtests",
+        "Project health",
+      ].includes(v),
+  );
+  const organization = useOrganization(folder);
+  const ids = useMemo(
+    () => (index ? assetLinks(index.assets).byPath : new Map<string, string>()),
+    [index],
+  );
+  const [searching, palette] = useState(false),
+    [target, setTarget] = useState<{ page: string; hit: Hit; seq: number }>();
+  useEffect(() => {
+    if (target && target.page !== page) setTarget(undefined);
+  }, [page, target]);
+  useEffect(() => {
+    function shortcut(e: KeyboardEvent) {
+      if (
+        (e.metaKey || e.ctrlKey) &&
+        e.key.toLowerCase() === "k" &&
+        !e.altKey
+      ) {
+        e.preventDefault();
+        if (!busy && index && !document.querySelector("dialog[open]"))
+          palette(true);
+      }
+    }
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, [busy, index]);
+  function jumpTo(hit: Hit) {
+    linkTask("");
+    setImpactPath("");
+    if (hit.asset) {
+      follow(hit.asset.path);
+      V("Library");
+      return;
+    }
+    if (hit.scope === "Commands") {
+      if (hit.title === "Library") {
+        filter("All assets");
+        return;
+      }
+      if (hit.title === "Game content") {
+        setCategory("All");
+        filter("All assets");
+      }
+      V(hit.title);
+      return;
+    }
+    const next =
+      hit.scope === "Design"
+        ? "Design document"
+        : hit.scope === "Blueprints"
+          ? "Blueprints"
+          : "Production";
+    setTarget((old) => ({ page: next, hit, seq: (old?.seq ?? 0) + 1 }));
+    V(next);
+  }
   const warnings = index?.warnings ?? [];
   return (
     <>
+      {searching && index && (
+        <SearchPalette
+          folder={folder}
+          assets={index.assets}
+          store={organization}
+          pages={available}
+          choose={jumpTo}
+          close={() => palette(false)}
+        />
+      )}
       <header>
         <strong>
           <Layers />
@@ -404,34 +503,17 @@ function App() {
             {folder === demo && <em>DEMO</em>}
           </section>
           <label>Workspace</label>
-          {[
-            "Overview",
-            "Library",
-            "Production",
-            "Game content",
-            engine === "Godot" ? "GDScript" : "Gameplay analysis",
-            "Playtests",
-            "Asset lab",
-            "Blueprints",
-            "Design document",
-            "Unity Editor",
-            "World explorer",
-            "Project graph",
-            "Dependencies",
-            "Development history",
-            "Project health",
-            "Scan report",
-          ].map((v, i) => {
-            if (
-              !unity &&
-              [
-                "Unity Editor",
-                "Gameplay analysis",
-                "Playtests",
-                "Project health",
-              ].includes(v)
-            )
-              return null;
+          <button
+            aria-label="Search project"
+            disabled={!index || busy}
+            onClick={() => palette(true)}
+          >
+            <Search />
+            Search
+            <small>{/Mac/.test(navigator.platform) ? "⌘ K" : "Ctrl K"}</small>
+          </button>
+          {pages.map((v, i) => {
+            if (!available.includes(v)) return null;
             const Icon = [
               LayoutDashboard,
               Boxes,
@@ -573,7 +655,8 @@ function App() {
             />
           ) : page === "Production" && index ? (
             <Production
-              key={folder.root ?? folder.name}
+              key={JSON.stringify([folder.root ?? folder.name, target?.seq])}
+              focus={target?.hit}
               folder={folder}
               index={index}
               Preview={Preview}
@@ -597,7 +680,8 @@ function App() {
             />
           ) : page === "Blueprints" && index ? (
             <Blueprints
-              key={folder.root ?? folder.name}
+              key={JSON.stringify([folder.root ?? folder.name, target?.seq])}
+              initial={target?.hit.id}
               folder={folder}
               assets={index.assets}
               open={(p) => {
@@ -607,7 +691,8 @@ function App() {
             />
           ) : page === "Design document" && index ? (
             <DesignView
-              key={folder.root ?? folder.name}
+              key={JSON.stringify([folder.root ?? folder.name, target?.seq])}
+              initial={target?.hit.id}
               folder={folder}
               assets={index.assets}
               Preview={Preview}
@@ -817,6 +902,7 @@ function App() {
               <Preview a={entries.get(current.path)?.image ?? current} />
               <h2>{nameOf(current.path)}</h2>
               <p>{current.path}</p>
+              <Organize store={organization} id={ids.get(current.path)!} />
               {unity && folder.root && (
                 <AssetSelection root={folder.root} path={current.path} />
               )}

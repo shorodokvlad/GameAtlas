@@ -110,11 +110,30 @@ function Plot({
     </div>
   );
 }
+export function readBlueprint(
+  folder: Folder,
+  byPath: Map<string, string>,
+): Blueprint {
+  const current = cache.get(folder);
+  if (current) return current;
+  const saved =
+    (folder.root || folder === demo) &&
+    localStorage.getItem("atlas.blueprints.v1:" + (folder.root ?? "demo"));
+  const data: Blueprint = saved
+    ? parseBlueprint(saved)
+    : folder === demo
+      ? example(byPath)
+      : { version: 1, cards: [], wires: [] };
+  cache.set(folder, data);
+  return data;
+}
 export function Blueprints({
+  initial = "",
   folder,
   assets,
   open,
 }: {
+  initial?: string;
   folder: Folder;
   assets: Map<string, Asset>;
   open: (path: string) => void;
@@ -124,24 +143,20 @@ export function Blueprints({
     folder.root || folder === demo
       ? "atlas.blueprints.v1:" + (folder.root ?? "demo")
       : "";
-  const [error, E] = useState(""),
-    [board, B] = useState<Board>("Skills"),
-    [selected, S] = useState("");
+  const [error, E] = useState("");
   const [stack, H] = useState<Blueprint[]>([]);
   const [data, D] = useState<Blueprint>(() => {
     try {
-      const saved = key && localStorage.getItem(key);
-      return saved
-        ? parseBlueprint(saved)
-        : (cache.get(folder) ??
-            (folder === demo
-              ? example(byPath)
-              : { version: 1, cards: [], wires: [] }));
+      return readBlueprint(folder, byPath);
     } catch {
       E("Saved blueprint unavailable. Export edits before leaving.");
       return { version: 1, cards: [], wires: [] };
     }
   });
+  const [board, B] = useState<Board>(
+      () => data.cards.find((c) => c.id === initial)?.board ?? "Skills",
+    ),
+    [selected, S] = useState(initial);
   const [pending, P] = useState<Blueprint>();
   const [scan, R] = useState<Awaited<ReturnType<typeof inspectGameplay>>>();
   const [drag, move] = useState<{

@@ -16,12 +16,23 @@ import {
 } from "./design.ts";
 import "./design.css";
 const sessions = new WeakMap<Folder, Notes>();
+export function readNotes(folder: Folder): Notes {
+  const current = sessions.get(folder);
+  if (current) return current;
+  if (!folder.root && folder !== demo) return {};
+  return JSON.parse(
+    localStorage.getItem("atlas.design.v1:" + (folder.root ?? "sample")) ??
+      "{}",
+  );
+}
 export function DesignView({
+  initial = "",
   folder,
   assets,
   Preview,
   open,
 }: {
+  initial?: string;
   folder: Folder;
   assets: Map<string, Asset>;
   Preview: ComponentType<{ a: Asset }>;
@@ -33,15 +44,13 @@ export function DesignView({
       ? "atlas.design.v1:" + (folder.root ?? "sample")
       : "";
   const [notes, setNotes] = useState<Notes>(() => {
-    const current = sessions.get(folder);
-    if (current) return current;
     try {
-      return key ? JSON.parse(localStorage.getItem(key) ?? "{}") : {};
+      return readNotes(folder);
     } catch {
       return {};
     }
   });
-  const [selected, select] = useState(""),
+  const [selected, select] = useState(initial),
     [query, Q] = useState(""),
     [filter, F] = useState(""),
     [include, N] = useState(false),

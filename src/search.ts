@@ -131,7 +131,7 @@ export function records(
       scope: "Blueprints",
       id: c.id,
       title: c.title,
-      detail: c.board + " / " + c.notes,
+      detail: [c.board, c.notes].filter(Boolean).join(" / "),
       terms: c.field,
     });
   return out;

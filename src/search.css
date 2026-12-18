@@ -1,0 +1,181 @@
+.palette {
+  color: #eef1f7;
+  background: #151921;
+  border: 1px solid #394251;
+  border-radius: 16px;
+  padding: 0;
+  width: min(820px, 94vw);
+  max-height: 90dvh;
+  box-shadow: 0 20px 70px #0009;
+  overflow: auto;
+}
+.palette::backdrop {
+  background: #060a12b8;
+  backdrop-filter: blur(4px);
+}
+.findBar,
+.findSaved,
+.findSaved span,
+.hit,
+.findCount,
+.palette form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.findBar {
+  padding: 14px 18px;
+  border-bottom: 1px solid #303541;
+  position: sticky;
+  top: 0;
+  background: #191e28;
+  z-index: 2;
+}
+.findBar > svg {
+  color: var(--green);
+  width: 22px;
+  height: 22px;
+}
+.findBar input {
+  min-width: 0;
+  font: inherit;
+  font-size: 16px;
+  padding: 10px;
+}
+.findBody {
+  padding: 16px 18px;
+}
+.findFilters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.findFilters select,
+.palette form input,
+.organize input,
+.findFilters button,
+.palette form button,
+.organize button {
+  border: 1px solid #38404e;
+  border-radius: 8px;
+  background: #1e2430;
+  color: #dce4ef;
+  font: inherit;
+  padding: 9px;
+  min-width: 0;
+}
+.palette :focus-visible,
+.organize :focus-visible {
+  outline: 2px solid var(--green);
+}
+.palette summary,
+.organize summary {
+  color: #b4c5df;
+  cursor: pointer;
+  margin: 12px 0;
+}
+.palette small,
+.organize small {
+  color: #a7b3c9;
+  font-size: 12px;
+  line-height: 1.55;
+  display: block;
+}
+.palette form,
+.findSaved {
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.findSaved span {
+  border-radius: 8px;
+  background: #203333;
+  gap: 0;
+  max-width: 100%;
+}
+.findSaved button {
+  color: var(--green);
+  overflow-wrap: anywhere;
+  white-space: normal;
+  height: auto;
+  padding: 7px;
+}
+.findCount {
+  justify-content: space-between;
+  margin: 16px 0 8px;
+  flex-wrap: wrap;
+}
+.findList {
+  max-height: 43dvh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.hit {
+  padding: 3px 6px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+}
+.hit.highlighted {
+  background: #1b3433;
+  border-color: #37695f;
+}
+.hit button:first-child {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) 18px;
+  gap: 10px;
+  text-align: left;
+  flex: 1;
+  min-width: 0;
+  height: auto;
+  padding: 9px;
+}
+.hit span {
+  color: #b7a8f3;
+  font-size: 12px;
+}
+.hit small,
+.hit b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+}
+.palette button[aria-pressed="true"],
+.organize button[aria-pressed="true"] {
+  color: #ffcf80;
+  background: #393228;
+}
+.palette [aria-pressed="true"] svg,
+.organize [aria-pressed="true"] svg {
+  fill: currentColor;
+}
+.organize label {
+  display: grid;
+  gap: 5px;
+  margin: 10px 0;
+  font-size: 12px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.organize button {
+  margin: 6px 0;
+}
+@media (max-width: 620px) {
+  .findFilters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hit button:first-child {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hit button:first-child svg {
+    display: none;
+  }
+  .findBody {
+    padding: 10px;
+  }
+  .findList {
+    max-height: 36dvh;
+  }
+  .palette input {
+    max-width: 100%;
+  }
+}

@@ -46,9 +46,12 @@ export function readPlan(folder: Folder, assets: Map<string, Asset>) {
     const saved = localStorage.getItem(key);
     if (saved) return parsePlan(JSON.parse(saved));
   }
-  return folder === demo
-    ? samplePlan(assets)
-    : ({ tasks: [], milestones: [] } as Plan);
+  const plan =
+    folder === demo
+      ? samplePlan(assets)
+      : ({ tasks: [], milestones: [] } as Plan);
+  sessions.set(folder, plan);
+  return plan;
 }
 const dateLabel = (date: string) =>
   date
@@ -65,12 +68,14 @@ export function Production({
   Preview,
   open,
   initial,
+  focus,
 }: {
   index: Index;
   folder: Folder;
   Preview: ComponentType<{ a: Asset }>;
   open: (path: string) => void;
   initial: string;
+  focus?: { id: string; scope: string };
 }) {
   const { assets } = index;
   const refs = useMemo(() => links(assets), [assets]);
@@ -112,9 +117,13 @@ export function Production({
       : "",
   );
   const [edit, B] = useState<Editor | null>(() =>
-    initial
-      ? { ...newTask(), asset: refs.byPath.get(initial) ?? "", path: initial }
-      : null,
+    focus
+      ? ((focus.scope === "Tasks" ? plan.tasks : plan.milestones).find(
+          (i) => i.id === focus.id,
+        ) ?? null)
+      : initial
+        ? { ...newTask(), asset: refs.byPath.get(initial) ?? "", path: initial }
+        : null,
   );
   const [confirm, C] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
