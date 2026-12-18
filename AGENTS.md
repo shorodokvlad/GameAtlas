@@ -4,6 +4,7 @@ These rules apply throughout the repository. Read [README.md](README.md) and the
 
 ## Product boundaries
 
+- GameAtlas must never hardcode game-specific logic. All game-specific knowledge must come from the analyzed project. GameAtlas provides the structure, visualization, validation and agent integration. Keep project names, mechanics, entity types, prices and progression rules out of shared logic. Use synthetic data only in examples, demos and tests. Verify changes to the knowledge model against at least two unrelated game designs.
 - Keep GameAtlas local-first. The core workflow must run without an account, hosted backend, telemetry, Unity plugin or network access after installation.
 - Treat selected Unity projects as read-only. Never edit assets, regenerate metadata, delete files or change a user's Git working tree. Write exports only to an explicit destination. Keep application state separate from project files.
 - Keep the browser app usable independently of Tauri. Gate native behavior on desktop availability. Explain differences in refresh, persistence and export behavior.
