@@ -1,9 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
 import { ZodError } from "zod";
-import { ArrowRight, FileJson, GitFork, Layers, Search } from "lucide-react";
+import {
+  ArrowRight,
+  FileJson,
+  GitFork,
+  Layers,
+  Search,
+  SlidersHorizontal,
+} from "lucide-react";
 import type { Source, Asset } from "./indexer.ts";
 import { ConditionTree, EvidenceList } from "./KnowledgeDetails.tsx";
 import { ProgressionGraph } from "./ProgressionGraph.tsx";
+import { ScenarioTester } from "./ScenarioTester.tsx";
 import type {
   GameKnowledge,
   Entity,
@@ -12,10 +20,11 @@ import type {
 import { parseKnowledge, maxKnowledgeBytes } from "./knowledge/validate.ts";
 import "./systems.css";
 
+type SystemsView = "browse" | "graph" | "scenario";
 type Links = { assets?: Map<string, Asset>; open: (path: string) => void };
 export function Systems({ source, assets, open }: Links & { source?: Source }) {
   const [snapshot, setSnapshot] = useState<File>();
-  const [view, setView] = useState<"browse" | "graph">("browse");
+  const [view, setView] = useState<SystemsView>("browse");
   const input = snapshot ?? source;
   const [result, setResult] = useState<{
     input: File | Source;
@@ -126,8 +135,8 @@ function Browser({
   setView,
 }: Links & {
   data: GameKnowledge;
-  view: "browse" | "graph";
-  setView: (view: "browse" | "graph") => void;
+  view: SystemsView;
+  setView: (view: SystemsView) => void;
 }) {
   const { systems, counts, entities, links } = useMemo(
     () => catalog(data),
@@ -214,9 +223,25 @@ function Browser({
           <GitFork size={15} />
           Progression graph
         </button>
+        <button
+          type="button"
+          aria-pressed={view === "scenario"}
+          onClick={() => setView("scenario")}
+        >
+          <SlidersHorizontal size={15} />
+          Scenario tester
+        </button>
       </div>
       {view === "graph" ? (
         <ProgressionGraph
+          data={data}
+          selectedId={item?.id ?? ""}
+          onSelect={jump}
+          assets={assets}
+          open={open}
+        />
+      ) : view === "scenario" ? (
+        <ScenarioTester
           data={data}
           selectedId={item?.id ?? ""}
           onSelect={jump}
@@ -306,9 +331,14 @@ function Browser({
                 <small>
                   {systems.get(item.system)!.name} / {item.type}
                 </small>
-                <button type="button" onClick={() => setView("graph")}>
-                  <GitFork size={14} /> Open in graph
-                </button>
+                <div className="kbDetailActions">
+                  <button type="button" onClick={() => setView("graph")}>
+                    <GitFork size={14} /> Open in graph
+                  </button>
+                  <button type="button" onClick={() => setView("scenario")}>
+                    <SlidersHorizontal size={14} /> Test scenarios
+                  </button>
+                </div>
               </div>
               <h2>{item.name}</h2>
               <code>{item.id}</code>
