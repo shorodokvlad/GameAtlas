@@ -1,3 +1,10 @@
+import {
+  adapters,
+  detect,
+  safeRelative,
+  type Engine,
+  type Declaration,
+} from "./engines.ts";
 import { slices, type Rect } from "./media.ts";
 export type Source = {
   path: string;
@@ -18,6 +25,7 @@ export const kinds = [
 export type Kind = (typeof kinds)[number];
 export type Asset = Source & {
   kind: Kind;
+  declarations?: Declaration[];
   guid?: string;
   slices?: Rect[];
   uses: string[];
@@ -26,12 +34,15 @@ export type Asset = Source & {
   requires?: string[];
 };
 export type Index = {
+  engine?: Engine;
   assets: Map<string, Asset>;
   warnings: string[];
   version?: string;
   cache: Map<
     string,
     {
+      declarations?: Declaration[];
+      version?: string;
       stamp: string;
       refs: string[];
       prerequisites?: string[];
@@ -87,6 +98,16 @@ export async function scan(
   sources: Source[],
   previous?: Index,
 ): Promise<Index> {
+  const adapter = detect(sources.map((f) => f.path));
+  if (adapter && adapter.name !== "Unity")
+    return scanProject(
+      sources
+        .filter((f) => safeRelative(f.path) && adapter.includes(f.path, false))
+        .sort((a, b) => a.path.localeCompare(b.path)),
+      adapter,
+      previous,
+    );
+  if (previous?.engine && previous.engine !== "Unity") previous = undefined;
   const files = sources
     .filter((f) => relevant(f.path))
     .sort((a, b) => a.path.localeCompare(b.path));
@@ -195,5 +216,73 @@ export async function scan(
       assets.get(target)!.usedBy.push(a.path);
     }
   }
-  return { assets, warnings: warnings.sort(), version, cache };
+  return { engine: "Unity", assets, warnings: warnings.sort(), version, cache };
+}
+
+async function scanProject(
+  files: Source[],
+  adapter: (typeof adapters)[number],
+  previous?: Index,
+): Promise<Index> {
+  const assets = new Map<string, Asset>(),
+    cache: Index["cache"] = new Map(),
+    warnings: string[] = [];
+  let version: string | undefined,
+    cursor = 0;
+  for (const f of files) {
+    if (!adapter.marker(f.path))
+      assets.set(f.path, {
+        ...f,
+        kind: adapter.kind(f.path) ?? classify(f.path),
+        uses: [],
+        usedBy: [],
+        unknown: [],
+      });
+  }
+  async function worker() {
+    while (cursor < files.length) {
+      const f = files[cursor++];
+      if (!adapter.text.test(f.path)) continue;
+      if (f.size > 8 * 1024 * 1024) {
+        warnings.push("Over 8 MiB, skipped " + f.path);
+        continue;
+      }
+      const stamp = f.size + ":" + f.modified;
+      const old =
+        previous?.engine === adapter.name
+          ? previous.cache.get(f.path)
+          : undefined;
+      try {
+        const evidence =
+          old?.stamp === stamp
+            ? old
+            : adapter.inspect(f.path, await (await f.read()).text());
+        cache.set(f.path, { ...evidence, stamp });
+        if (evidence.version) version = evidence.version;
+      } catch {
+        warnings.push("Could not parse " + f.path);
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: 6 }, worker));
+  for (const a of assets.values()) {
+    const info = cache.get(a.path);
+    if (info?.declarations) a.declarations = info.declarations;
+    for (const target of info?.refs ?? []) {
+      if (target === a.path) continue;
+      const other = assets.get(target);
+      if (!other) a.unknown.push(target);
+      else {
+        a.uses.push(target);
+        other.usedBy.push(a.path);
+      }
+    }
+  }
+  return {
+    assets,
+    cache,
+    version,
+    engine: adapter.name,
+    warnings: warnings.sort(),
+  };
 }
