@@ -12,6 +12,7 @@ import {
 import { resolve, dirname, relative, isAbsolute } from "node:path";
 import { randomUUID, createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
+import { inventory, changes, revise } from "./incremental.ts";
 import { discover } from "./discover.ts";
 import { graphFile, knowledge } from "../src/knowledge.ts";
 const [command, ...args] = process.argv.slice(2);
@@ -61,12 +62,13 @@ const guide = `# GameAtlas
 
 Use this folder from any coding agent. Inspect the game's own source and choose concepts and directed relationships that answer the design question. Edit .gameatlas/model.json. Each node needs id, label, kind, detail and source (relative file), with optional line. Each edge needs from, to and label. Point from prerequisite to outcome for progression. Include costs, conditions, alternatives and limits in detail. Cite source evidence. Do not copy secrets or source bodies.
 
-Run gameatlas status to see changed sources. After reviewing affected facts run gameatlas sync. Run gameatlas watch to flag changes until reviewed. For structured data, write a project-specific Node module that prints a complete model as JSON. Explicitly run gameatlas watch --builder .gameatlas/build.mjs only after reviewing its code. Use sync with the same option for a single build. Do not edit generated gameatlas.graph.json. Never run untrusted project code.
+Run gameatlas status to see changed sources. Use gameatlas update for a single targeted Codex review or gameatlas watch --codex to process batches automatically. Both send project context to the configured provider and can consume plan usage. Do not mix with a custom builder. After reviewing affected facts run gameatlas sync. Run gameatlas watch to flag changes until reviewed. For structured data, write a project-specific Node module that prints a complete model as JSON. Explicitly run gameatlas watch --builder .gameatlas/build.mjs only after reviewing its code. Use sync with the same option for a single build. Do not edit generated gameatlas.graph.json. Never run untrusted project code.
 `;
 const json = (data: unknown) => JSON.stringify(data, null, 2) + "\n";
 if (
-  !["init", "watch", "sync", "status"].includes(command) ||
+  !["init", "watch", "sync", "status", "update"].includes(command) ||
   (args.length &&
+    !(command === "watch" && args.length === 1 && args[0] === "--codex") &&
     !(
       command === "init" &&
       args.length === 1 &&
@@ -79,7 +81,7 @@ if (
     ))
 )
   throw Error(
-    "Usage: gameatlas init [--no-discovery] | status | sync | watch [--builder path.mjs]",
+    "Usage: gameatlas init [--no-discovery] | status | update | sync | watch [--codex | --builder path.mjs]",
   );
 if (command === "init") {
   if (!existsSync(model) && existsSync(graphFile))
@@ -148,6 +150,16 @@ function run() {
     }
   });
   if (command === "status") {
+    if (existsSync(manifest) && !existsSync(dir + "/build.mjs")) {
+      const delta = changes(
+        JSON.parse(optional(manifest)),
+        inventory(hash, Object.keys(previous)),
+      );
+      console.log(
+        delta.length ? delta.join("\n") : "No tracked source changes",
+      );
+      return;
+    }
     console.log(
       changed.length ? changed.join("\n") : "No tracked source changes",
     );
@@ -204,14 +216,137 @@ function run() {
   }
   lastBuilder = stamp;
 }
+const manifest = dir + "/inventory.json";
+const optional = (path: string) =>
+  existsSync(path) ? read(path).toString() : "";
+const auto = command === "watch" && args[0] === "--codex";
+let pending = "",
+  attempted = "";
+const cache = new Map<string, { stamp: string; digest: string }>();
+function cachedHash(path: string) {
+  const stat = statSync(safe(path), { bigint: true });
+  const stamp = [stat.ino, stat.ctimeNs, stat.mtimeNs, stat.size].join("/");
+  const prior = cache.get(path);
+  if (prior?.stamp === stamp) return prior.digest;
+  const digest = hash(path);
+  cache.set(path, { stamp, digest });
+  return digest;
+}
+function update() {
+  if (existsSync(dir + "/build.mjs"))
+    throw Error(
+      "Builder-managed map. Use watch --builder .gameatlas/build.mjs instead.",
+    );
+  const raw = read(model).toString(),
+    output = optional(graphFile),
+    prior = optional(manifest),
+    saved = optional(state);
+  const graph = knowledge(JSON.parse(raw));
+  const cited = graph.nodes.map((n) => n.source);
+  const files = inventory(cachedHash, cited);
+  const before = prior
+    ? JSON.parse(prior)
+    : { ...files, ...JSON.parse(saved || "{}") };
+  const delta = changes(before, files);
+  if (!delta.length) {
+    pending = attempted = "";
+    if (!prior) save(manifest, json(files), true);
+    if (!auto) console.log("No source changes");
+    return;
+  }
+  const signature = createHash("sha256")
+    .update(json([files, raw, output, prior, saved]))
+    .digest("hex");
+  if (auto && pending !== signature) {
+    pending = signature;
+    return;
+  }
+  if (auto && attempted === signature) return;
+  attempted = signature;
+  console.log("Reviewing changes in " + delta.join(", "));
+  if (Buffer.byteLength(json(files)) > limit)
+    throw Error("Source inventory exceeds 4 MiB");
+  const next = revise(graph, delta, files);
+  if (
+    changes(files, inventory(hash, cited)).length ||
+    raw !== optional(model) ||
+    output !== optional(graphFile) ||
+    saved !== optional(state) ||
+    prior !== optional(manifest)
+  ) {
+    attempted = "";
+    throw Error(
+      "Sources or map changed during discovery. Discarding outdated patch.",
+    );
+  }
+  const lines = new Map<string, number>();
+  const hashes = new Map<string, string>();
+  for (const n of next.nodes) {
+    if (!lines.has(n.source))
+      lines.set(
+        n.source,
+        read(n.source, 16 * 1024 * 1024)
+          .toString()
+          .split("\n").length,
+      );
+    if (n.line && n.line > lines.get(n.source)!)
+      throw Error("Invalid evidence for " + n.id);
+    hashes.set(n.source, files[n.source]);
+  }
+  const writes: [string, string][] = [
+    [model, json(next)],
+    [graphFile, json({ ...next, stale: [] })],
+    [state, json(Object.fromEntries(hashes))],
+    [manifest, json(files)],
+  ];
+  if (writes.some(([, text]) => Buffer.byteLength(text) > limit))
+    throw Error("Update exceeds 4 MiB");
+  for (const [path, text] of writes) save(path, text, true);
+  console.log(
+    "Design map updated. " +
+      next.nodes.length +
+      " concepts, " +
+      next.edges.length +
+      " relationships.",
+  );
+}
 if (command === "watch") {
+  if (auto && (!existsSync(model) || existsSync(dir + "/build.mjs")))
+    throw Error(
+      "Codex watch needs an initialized model without a custom builder.",
+    );
+  if (auto)
+    console.log(
+      "Watching for changes. Codex will receive project context and may use your plan. Stop with Ctrl+C.",
+    );
   const tick = () => {
     try {
-      run();
+      if (auto) update();
+      else run();
     } catch (e) {
       console.error(String(e));
     }
   };
   tick();
   setInterval(tick, 2500);
-} else run();
+} else if (command === "update") update();
+else {
+  run();
+  if (
+    ((command === "init" && !args.length) ||
+      (command === "sync" && !args.length)) &&
+    !existsSync(dir + "/build.mjs")
+  ) {
+    const g = knowledge(JSON.parse(read(model).toString()));
+    save(
+      manifest,
+      json(
+        inventory(
+          hash,
+          g.nodes.map((n) => n.source),
+        ),
+      ),
+      true,
+    );
+  }
+}
