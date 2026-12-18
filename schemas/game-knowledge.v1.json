@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": { "type": "number", "const": 1 },
+    "project": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/__schema0" },
+        "name": { "$ref": "#/$defs/__schema1" },
+        "description": { "$ref": "#/$defs/__schema2" }
+      },
+      "required": ["id", "name"],
+      "additionalProperties": false
+    },
+    "systems": {
+      "minItems": 1,
+      "type": "array",
+      "items": { "$ref": "#/$defs/System" }
+    },
+    "entities": { "type": "array", "items": { "$ref": "#/$defs/Entity" } },
+    "relationships": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/Relationship" }
+    }
+  },
+  "required": ["version", "project", "systems", "entities", "relationships"],
+  "additionalProperties": false,
+  "$defs": {
+    "__schema0": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+    },
+    "__schema1": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "pattern": "\\S"
+    },
+    "__schema2": { "$ref": "#/$defs/__schema1" },
+    "System": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/__schema0" },
+        "name": { "$ref": "#/$defs/__schema1" },
+        "description": { "$ref": "#/$defs/__schema2" }
+      },
+      "required": ["id", "name"],
+      "additionalProperties": false
+    },
+    "Entity": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/__schema0" },
+        "name": { "$ref": "#/$defs/__schema1" },
+        "description": { "$ref": "#/$defs/__schema2" },
+        "system": { "$ref": "#/$defs/__schema0" },
+        "type": { "$ref": "#/$defs/__schema1" },
+        "properties": { "$ref": "#/$defs/__schema3" },
+        "when": { "$ref": "#/$defs/__schema13" },
+        "evidence": { "$ref": "#/$defs/__schema7" }
+      },
+      "required": ["id", "name", "system", "type", "evidence"],
+      "additionalProperties": false
+    },
+    "__schema3": { "type": "array", "items": { "$ref": "#/$defs/Property" } },
+    "Property": {
+      "type": "object",
+      "properties": {
+        "name": { "$ref": "#/$defs/__schema1" },
+        "value": { "$ref": "#/$defs/__schema4" },
+        "unit": { "$ref": "#/$defs/__schema5" },
+        "evidence": { "$ref": "#/$defs/__schema6" }
+      },
+      "required": ["name", "value"],
+      "additionalProperties": false
+    },
+    "__schema4": {
+      "anyOf": [
+        { "type": "boolean" },
+        { "type": "number" },
+        { "$ref": "#/$defs/__schema1" }
+      ]
+    },
+    "__schema5": { "$ref": "#/$defs/__schema1" },
+    "__schema6": { "$ref": "#/$defs/__schema7" },
+    "__schema7": {
+      "minItems": 1,
+      "type": "array",
+      "items": { "$ref": "#/$defs/Evidence" }
+    },
+    "Evidence": {
+      "oneOf": [
+        { "$ref": "#/$defs/__schema8" },
+        { "$ref": "#/$defs/__schema12" }
+      ]
+    },
+    "__schema8": {
+      "type": "object",
+      "properties": {
+        "file": { "$ref": "#/$defs/__schema9" },
+        "line": { "$ref": "#/$defs/__schema10" },
+        "pointer": { "$ref": "#/$defs/__schema11" },
+        "confidence": { "type": "string", "const": "observed" }
+      },
+      "required": ["file", "confidence"],
+      "additionalProperties": false
+    },
+    "__schema9": {
+      "type": "string",
+      "maxLength": 1024,
+      "pattern": "^(?!\\.{1,2}(?:\\/|$))(?!.*\\/\\.{1,2}(?:\\/|$))[^/\\\\:\\x00-\\x1f]+(?:\\/[^/\\\\:\\x00-\\x1f]+)*$"
+    },
+    "__schema10": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "__schema11": {
+      "type": "string",
+      "maxLength": 2048,
+      "pattern": "^(?:\\/(?:[^~/]|~[01])*)*$"
+    },
+    "__schema12": {
+      "type": "object",
+      "properties": {
+        "file": { "$ref": "#/$defs/__schema9" },
+        "line": { "$ref": "#/$defs/__schema10" },
+        "pointer": { "$ref": "#/$defs/__schema11" },
+        "confidence": { "type": "string", "const": "inferred" },
+        "reason": { "$ref": "#/$defs/__schema1" }
+      },
+      "required": ["file", "confidence", "reason"],
+      "additionalProperties": false
+    },
+    "__schema13": { "$ref": "#/$defs/Condition" },
+    "Condition": { "$ref": "#/$defs/__schema14" },
+    "__schema14": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "entity": { "$ref": "#/$defs/__schema0" },
+            "property": { "$ref": "#/$defs/__schema1" },
+            "operator": {
+              "type": "string",
+              "enum": ["==", "!=", ">", ">=", "<", "<="]
+            },
+            "value": { "$ref": "#/$defs/__schema4" }
+          },
+          "required": ["entity", "property", "operator", "value"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "all": {
+              "minItems": 1,
+              "type": "array",
+              "items": { "$ref": "#/$defs/Condition" }
+            }
+          },
+          "required": ["all"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "any": {
+              "minItems": 1,
+              "type": "array",
+              "items": { "$ref": "#/$defs/Condition" }
+            }
+          },
+          "required": ["any"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": { "not": { "$ref": "#/$defs/Condition" } },
+          "required": ["not"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Relationship": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/__schema0" },
+        "from": { "$ref": "#/$defs/__schema0" },
+        "to": { "$ref": "#/$defs/__schema0" },
+        "description": { "$ref": "#/$defs/__schema15" },
+        "type": { "$ref": "#/$defs/__schema1" },
+        "properties": { "$ref": "#/$defs/__schema3" },
+        "when": { "$ref": "#/$defs/__schema13" },
+        "evidence": { "$ref": "#/$defs/__schema7" }
+      },
+      "required": ["id", "from", "to", "type", "evidence"],
+      "additionalProperties": false
+    },
+    "__schema15": { "$ref": "#/$defs/__schema1" }
+  }
+}

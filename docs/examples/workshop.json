@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "project": { "id": "tin-town", "name": "Tin Town" },
+  "systems": [
+    { "id": "craft", "name": "Crafting" },
+    { "id": "districts", "name": "Districts" }
+  ],
+  "entities": [
+    {
+      "id": "forge",
+      "name": "Forge",
+      "type": "Station",
+      "system": "craft",
+      "properties": [{ "name": "tier", "value": 1 }],
+      "evidence": [
+        {
+          "file": "data/tools.json",
+          "pointer": "/stations/forge",
+          "confidence": "observed"
+        }
+      ]
+    },
+    {
+      "id": "annex",
+      "name": "Glass Annex",
+      "type": "Room",
+      "system": "districts",
+      "properties": [
+        {
+          "name": "price",
+          "value": 450,
+          "unit": "tokens",
+          "evidence": [
+            {
+              "file": "data/buildings.json",
+              "pointer": "/annex/price",
+              "confidence": "observed"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "file": "data/buildings.json",
+          "pointer": "/annex",
+          "confidence": "observed"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "forge-annex",
+      "from": "forge",
+      "to": "annex",
+      "type": "makes available for purchase",
+      "when": {
+        "entity": "forge",
+        "property": "tier",
+        "operator": ">=",
+        "value": 2
+      },
+      "evidence": [
+        { "file": "scripts/Build.cs", "line": 28, "confidence": "observed" }
+      ]
+    }
+  ]
+}

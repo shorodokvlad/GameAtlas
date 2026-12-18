@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "project": { "id": "encore", "name": "Encore" },
+  "systems": [{ "id": "performance", "name": "Live performance" }],
+  "entities": [
+    {
+      "id": "mix",
+      "name": "Current mix",
+      "type": "Playback state",
+      "system": "performance",
+      "properties": [
+        { "name": "combo", "value": 0 },
+        { "name": "mode", "value": "live" },
+        { "name": "muted", "value": false }
+      ],
+      "evidence": [
+        { "file": "music/mixer.lua", "line": 3, "confidence": "observed" }
+      ]
+    },
+    {
+      "id": "echo",
+      "name": "Echo",
+      "type": "Audio effect",
+      "system": "performance",
+      "when": {
+        "all": [
+          {
+            "any": [
+              {
+                "entity": "mix",
+                "property": "combo",
+                "operator": ">=",
+                "value": 12
+              },
+              {
+                "entity": "mix",
+                "property": "mode",
+                "operator": "==",
+                "value": "practice"
+              }
+            ]
+          },
+          {
+            "not": {
+              "entity": "mix",
+              "property": "muted",
+              "operator": "==",
+              "value": true
+            }
+          }
+        ]
+      },
+      "evidence": [
+        { "file": "music/mixer.lua", "line": 82, "confidence": "observed" }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "mix-echo",
+      "from": "mix",
+      "to": "echo",
+      "type": "routes signal to",
+      "properties": [{ "name": "delay", "value": 120, "unit": "ms" }],
+      "evidence": [
+        {
+          "file": "audio/bus.cfg",
+          "line": 10,
+          "confidence": "inferred",
+          "reason": "The output bus and effect input use the same channel identifier."
+        }
+      ]
+    }
+  ]
+}
