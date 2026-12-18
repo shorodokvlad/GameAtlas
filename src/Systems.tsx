@@ -15,6 +15,7 @@ import "./systems.css";
 type Links = { assets?: Map<string, Asset>; open: (path: string) => void };
 export function Systems({ source, assets, open }: Links & { source?: Source }) {
   const [snapshot, setSnapshot] = useState<File>();
+  const [view, setView] = useState<"browse" | "graph">("browse");
   const input = snapshot ?? source;
   const [result, setResult] = useState<{
     input: File | Source;
@@ -91,6 +92,8 @@ export function Systems({ source, assets, open }: Links & { source?: Source }) {
           data={current.data}
           assets={snapshot ? undefined : assets}
           open={open}
+          view={view}
+          setView={setView}
         />
       ) : (
         <p>Loading knowledge...</p>
@@ -115,12 +118,21 @@ function catalog(data: GameKnowledge) {
   return { systems, counts, entities, links };
 }
 
-function Browser({ data, assets, open }: Links & { data: GameKnowledge }) {
+function Browser({
+  data,
+  assets,
+  open,
+  view,
+  setView,
+}: Links & {
+  data: GameKnowledge;
+  view: "browse" | "graph";
+  setView: (view: "browse" | "graph") => void;
+}) {
   const { systems, counts, entities, links } = useMemo(
     () => catalog(data),
     [data],
   );
-  const [view, setView] = useState<"browse" | "graph">("browse");
   const [system, setSystem] = useState(""),
     [query, search] = useState(""),
     [type, setType] = useState(""),
