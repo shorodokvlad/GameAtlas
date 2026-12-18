@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "title": "Emberfall economy",
+  "nodes": [
+    {
+      "id": "coins",
+      "label": "Coins",
+      "kind": "Currency",
+      "detail": "The wallet starts with 40 coins. One bounty pays for a potion with 10 coins left over.",
+      "source": "Assets/Scripts/InventoryManager.cs",
+      "line": 2
+    },
+    {
+      "id": "bounty",
+      "label": "Collect bounty",
+      "kind": "Reward",
+      "detail": "CollectBounty adds 25 coins.",
+      "source": "Assets/Scripts/InventoryManager.cs",
+      "line": 4
+    },
+    {
+      "id": "loot",
+      "label": "Sell loot",
+      "kind": "Trade",
+      "detail": "SellLoot adds 10 coins.",
+      "source": "Assets/Scripts/InventoryManager.cs",
+      "line": 6
+    },
+    {
+      "id": "potion",
+      "label": "Buy potion",
+      "kind": "Purchase",
+      "detail": "BuyPotion subtracts 15 coins. This method has no balance check.",
+      "source": "Assets/Scripts/InventoryManager.cs",
+      "line": 5
+    },
+    {
+      "id": "crystals",
+      "label": "Crystals",
+      "kind": "Currency",
+      "detail": "The player starts with 5 crystals.",
+      "source": "Assets/Scripts/InventoryManager.cs",
+      "line": 3
+    },
+    {
+      "id": "reward",
+      "label": "Claim reward",
+      "kind": "Reward",
+      "detail": "ClaimReward grants 2 crystals.",
+      "source": "Assets/Scripts/InventoryManager.cs",
+      "line": 8
+    },
+    {
+      "id": "sword",
+      "label": "Craft sword",
+      "kind": "Crafting",
+      "detail": "CraftSword spends 4 crystals.",
+      "source": "Assets/Scripts/InventoryManager.cs",
+      "line": 7
+    }
+  ],
+  "edges": [
+    {
+      "from": "bounty",
+      "to": "coins",
+      "label": "+25"
+    },
+    {
+      "from": "loot",
+      "to": "coins",
+      "label": "+10"
+    },
+    {
+      "from": "coins",
+      "to": "potion",
+      "label": "spend 15"
+    },
+    {
+      "from": "reward",
+      "to": "crystals",
+      "label": "+2"
+    },
+    {
+      "from": "crystals",
+      "to": "sword",
+      "label": "spend 4"
+    }
+  ]
+}

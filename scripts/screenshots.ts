@@ -14,6 +14,7 @@ try {
       Library: "preview",
       "Search project": "search",
       Overview: "overview",
+      "Design map": "design-map",
       Production: "production",
       "Project graph": "architecture",
       "Game content": "content",
@@ -41,7 +42,7 @@ try {
           .getByLabel("Search project")
           .fill("knight");
       if (file === "assets") await page.getByText("Frame 1 of 6").waitFor();
-      if (file === "blueprints")
+      if (file === "blueprints" || file === "design-map")
         await page.locator(".react-flow__edge-path").first().waitFor();
       if (file === "gameplay") {
         await page.getByText("Resource flows", { exact: true }).click();

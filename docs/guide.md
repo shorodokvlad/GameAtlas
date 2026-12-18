@@ -273,6 +273,36 @@ Deadlines use the local calendar. A task due today becomes overdue tomorrow. Pro
 
 In the browser, up to six recently opened folders, including the demo, stay in memory in the current tab. Each folder selection has its own session, even when names match. Select a recent entry to return to its session. A folder selected through a file input retains the original snapshot. Reselect it for fresh files. Export work before switching, evicting an older entry or reloading the tab.
 
+## Design map
+
+![Emberfall economy with coin rewards and purchases](design-map.png)
+
+Open **Design map** in the demo. Select Coins to see what adds to the wallet and what spends it. Switch between direct links and two steps. The lists below follow longer paths by distance, including branches. An arrow describes the relationship written by the author. Inspect the detail and source before treating a link as a required condition. Paths alone do not describe alternatives, prove reachability or predict play time.
+
+### Connect a coding agent
+
+With Node.js 22.18 or newer, run `npm link --offline --ignore-scripts` once from the GameAtlas checkout after installing dependencies. This links the command to the checkout. Then run these commands from a trusted game root.
+
+```sh
+gameatlas init
+gameatlas status
+```
+
+Initialization adds project skills in `.agents/skills/gameatlas/` and `.claude/skills/gameatlas/`. It preserves existing skill files. Start a new agent session in the project so the agent can discover the skill. For other tools, point the agent to `.gameatlas/README.md`. A useful first prompt is
+
+> Use the gameatlas skill to explain what the player must do before the first major upgrade. Trace the data and code, map every alternative, cite evidence and sync the result. Keep gameplay unchanged.
+
+The agent supplies the interpretation. Initialization alone produces an empty map. GameAtlas does not launch a model or send the project to an agent. The coding agent you choose has its own access and privacy settings.
+
+### Keep the map current
+
+- For manual or agent-authored facts, edit `.gameatlas/model.json` using [the example model](design-map.json). Use stable IDs, project-defined types and meaningful directed links. Cite relative source files and optionally line numbers. Describe costs, exceptions and uncertainty in the detail field.
+- Run `gameatlas sync` after reviewing the model against its sources. This writes `gameatlas.graph.json` and stores source hashes in `.gameatlas/sources.json`. Use `gameatlas status` to list changed or missing evidence. Run `gameatlas watch` during development to update the graph from model edits and flag changed evidence until reviewed. Newly introduced files need to be mapped before they are tracked.
+- For automatic extraction, ask the agent to write a project-specific builder that prints the same JSON shape on standard output. Review the script and its dependencies first. Run `gameatlas sync --builder .gameatlas/build.mjs` once or `gameatlas watch --builder .gameatlas/build.mjs` to rebuild from tracked inputs every time they change. Include each input as a cited source. The builder runs as a normal Node process with your permissions. Restart watch after reviewing builder edits. Stop with Ctrl+C. A failed build leaves the last graph available, so check the terminal for errors.
+- Open the project in GameAtlas. The desktop app and live browser folder picker refresh the root graph automatically. Reopen folders selected as snapshots. For other engines use **Design map** and **Open graph** to view any generated file as a snapshot. Reopen it after updates.
+
+The graph is separate from the asset count. The dashboard reads it as data and never executes project scripts. Limits are 4 MiB per graph, 5,000 concepts, 20,000 relationships and 16 MiB per tracked source. The diagram displays up to five concepts per column and 80 links. Review generated content before sharing or including it in game exports.
+
 ## Team workspaces
 
 ![Emberfall team assignments and asset feedback](team.png)

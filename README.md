@@ -41,6 +41,7 @@ Choose **Open project** and select the folder containing Unity’s `Assets/`, Go
 | Where is that file, task or design note? | [Project search](docs/guide.md#project-search) opens with Cmd+K or Ctrl+K. Combine filters, star assets and save searches. |
 | What needs attention today? | [Overview](docs/guide.md#overview) combines project health, milestones, file changes and a recent-project switcher. |
 | Who owns a task and which assets need review? | [Team](docs/guide.md#team-workspaces) shows assignments, asset feedback and activity. Exchange JSON files and review conflicting edits. |
+| How do the rules of my game fit together? | [Design map](docs/guide.md#design-map) follows source-backed relationships maintained with Codex, Claude Code or another coding agent. |
 | What is left for the next release? | [Production](docs/guide.md#production) tracks tasks, linked assets, feature progress and milestones. |
 | How could a change affect the game? | [Project graph](docs/guide.md#project-graph) groups assets, searches relationships and traces potential impact across scenes and C# scripts. |
 | What is loaded in the Editor right now? | [Unity Editor](docs/guide.md#unity-editor) shows live scene objects, serialized fields and missing components with the optional [Unity package](unity/). |

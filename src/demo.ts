@@ -1,3 +1,4 @@
+import exampleGraph from "../docs/design-map.json";
 import type { Folder } from "./folder.ts";
 import type { Source } from "./indexer.ts";
 
@@ -259,6 +260,7 @@ export const demo: Folder = {
       add("Assets/" + path + ".meta", "guid: " + guid);
       return "{fileID: 1, guid: " + guid + ", type: 3}";
     }
+    add("gameatlas.graph.json", JSON.stringify(exampleGraph));
     add("ProjectSettings/ProjectVersion.txt", "m_EditorVersion: 6000.0");
     const jump = asset(
       "Gameplay/Abilities/DoubleJump.asset",
