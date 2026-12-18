@@ -38,7 +38,7 @@ import "./production.css";
 const sessions = new WeakMap<Folder, Plan>();
 const storeKey = (f: Folder) =>
   f.root || f === demo ? "atlas.production.v1:" + (f.root ?? "sample") : "";
-function readPlan(folder: Folder, assets: Map<string, Asset>) {
+export function readPlan(folder: Folder, assets: Map<string, Asset>) {
   const cached = sessions.get(folder);
   if (cached) return cached;
   const key = storeKey(folder);

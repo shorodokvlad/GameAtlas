@@ -10,7 +10,7 @@ const empty: Snapshot = {
   files: [],
   warnings: 0,
 };
-function sample(index: Index) {
+export function sample(index: Index) {
   const latest = snapshot(
     index.assets,
     "Balance pickups",
